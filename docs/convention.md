@@ -55,4 +55,30 @@
 - 패키지는 도메인별로 나눕니다: `product`, `exhibition`, `pattern`, `global`
 - 도메인 안에서 `controller / service / repository / entity / dto` 로 나눕니다.
 - Entity를 Controller에서 직접 반환하지 않고 DTO로 변환합니다.
+
+## JPA Entity
+
+- 필드명은 읽기 쉬운 Java 이름으로 짓고, DB 이름은 `@Table`, `@Column` 으로 연결합니다.
+- `@Table`, `@Column` 의 이름은 **DB 그대로 대문자**로 적습니다.
+  (`"prdIdx"` 처럼 대소문자를 섞으면 `PRD_IDX` 로 변환되어 컬럼을 찾지 못합니다)
+- PK는 `@GeneratedValue(strategy = GenerationType.IDENTITY)` 를 사용합니다.
+- 노출 여부 컬럼(`*VIEW`, `NUMBER(1)`)은 `Boolean` 으로 받습니다.
+
+```java
+@Entity
+@Table(name = "PRODUCTINFO")
+public class Product {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "PRDIDX")
+    private Long id;
+
+    @Column(name = "PRDNAME", nullable = false)
+    private String name;
+
+    @Column(name = "PRDVIEW")
+    private Boolean visible;
+}
+```
 - DB 접속 정보 등 민감한 값은 `application-local.yaml` 에만 두고 커밋하지 않습니다.
