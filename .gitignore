@@ -1,0 +1,73 @@
+HELP.md
+.gradle
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+### VS Code ###
+.vscode/
+
+### 민감 정보 ###
+.env
+.env.*
+# 프로필별 설정 (.yml / .yaml / .properties 모두)
+application-local.*
+application-secret.*
+application-prod.*
+# 인증서 / 키
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+# Oracle Wallet (클라우드 DB 접속용)
+Wallet_*/
+wallet/
+
+### 업로드 파일 (상품 이미지 등) ###
+uploads/
+upload/
+
+### Claude Code 개인 설정 ###
+.claude/settings.local.json
+
+### OS ###
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+### 로그 / 덤프 ###
+*.log
+logs/
+hs_err_pid*
+*.hprof
