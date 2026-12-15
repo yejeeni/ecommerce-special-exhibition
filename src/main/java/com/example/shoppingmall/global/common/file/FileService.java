@@ -1,6 +1,9 @@
 package com.example.shoppingmall.global.common.file;
 
+import com.example.shoppingmall.global.exception.BusinessException;
+import com.example.shoppingmall.global.exception.ErrorCode;
 import jakarta.annotation.PostConstruct;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -9,9 +12,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -25,14 +28,17 @@ import java.util.UUID;
  *
  */
 @Service
+@Slf4j
 public class FileService {
+
+    // 허용할 확장자 관리
+    private static final Set<String> ALLOWED_IMAGE_EXTENSIONS = Set.of(
+            "jpg", "jpeg", "png", "gif", "webp", "bmp"
+    );
 
     @Value("${file.upload-dir:C:/uploads/shoppingmall/}")
     private String uploadsDir;
 
-    /**
-     * FileService 기본 생성자.
-     */
     public FileService() {}
 
     /**
@@ -42,8 +48,14 @@ public class FileService {
      * @throws IOException 디렉터리 생성에 실패한 경우
      */
     @PostConstruct
-    private void init() throws IOException {
-        Files.createDirectories(getRootPath());
+    private void init() {
+        Path rootPath = getRootPath();
+        try {
+            Files.createDirectories(rootPath);
+        } catch (IOException e) {
+            log.error("업로드 루트 디렉터리 생성 실패. rootPath={}", rootPath, e);
+            throw new IllegalStateException("업로드 루트 디렉터리 생성 실패: " + rootPath, e);
+        }
     }
 
     /**
@@ -56,7 +68,7 @@ public class FileService {
      * @throws IOException              파일 저장/디렉터리 생성에 실패한 경우
      * @throws IllegalArgumentException 파일이 비어있거나 파일명/확장자/경로가 유효하지 않은 경우
      */
-    public String storeFile(MultipartFile file, String subDir) throws IOException {
+    public String storeFile(MultipartFile file, String subDir) {
         validateFile(file);
 
         String originalFilename = extractOriginalFilename(file);
@@ -64,8 +76,20 @@ public class FileService {
         String relativePath = createRelativePath(subDir, storedFileName);
 
         Path targetPath = resolvePath(relativePath);
-        Files.createDirectories(targetPath.getParent());
-        file.transferTo(targetPath.toFile());
+
+        try {
+            Files.createDirectories(targetPath.getParent());
+        } catch (IOException e) {
+            log.error("파일 저장을 위한 디렉터리 생성 실패. targetPath={}", targetPath, e);
+            throw new BusinessException(ErrorCode.FILE_DIRECTORY_FAILED);
+        }
+
+        try {
+            file.transferTo(targetPath.toFile());
+        } catch (IOException e) {
+            log.error("파일 저장 실패. targetPath={}", targetPath, e);
+            throw new BusinessException(ErrorCode.FILE_STORE_FAILED);
+        }
 
         return normalizePath(relativePath);
     }
@@ -77,13 +101,19 @@ public class FileService {
      * @throws IOException              파일 삭제 중 I/O 오류가 발생한 경우
      * @throws IllegalArgumentException 삭제 경로가 비어있거나 업로드 루트 밖을 가리키는 경우
      */
-    public void deleteFile(String storedPath) throws IOException {
+    public void deleteFile(String storedPath) {
         if (storedPath == null || storedPath.isBlank()) {
-            throw new IllegalArgumentException("삭제할 파일 경로가 비어 있습니다.");
+            throw new BusinessException(ErrorCode.FILE_PATH_INVALID);
         }
 
         Path targetPath = resolvePath(storedPath);
-        Files.deleteIfExists(targetPath);
+
+        try {
+            Files.deleteIfExists(targetPath);
+        } catch (IOException e) {
+            log.error("파일 삭제 실패. targetPath={}", targetPath, e);
+            throw new BusinessException(ErrorCode.FILE_DELETE_FAILED);
+        }
     }
 
     /**
@@ -92,43 +122,48 @@ public class FileService {
      *
      * @param storedPath 조회할 파일의 상대 경로 (storeFile 반환값)
      * @return 읽기 가능한 파일 Resource
-     * @throws NoSuchFileException      파일이 존재하지 않거나 읽을 수 없는 경우
      * @throws IOException              파일 접근 중 I/O 오류가 발생한 경우
      * @throws IllegalArgumentException 경로가 비어있거나 업로드 루트 밖을 가리키는 경우
      */
-    public Resource loadAsResource(String storedPath) throws IOException {
+    public Resource loadAsResource(String storedPath) {
         Path filePath = resolvePath(storedPath);
         if (!Files.exists(filePath) || Files.isDirectory(filePath)) {
-            throw new NoSuchFileException("파일을 찾을 수 없습니다: " + storedPath);
+            throw new BusinessException(ErrorCode.FILE_NOT_FOUND);
         }
 
-        Resource resource = new UrlResource(filePath.toUri());
-        if (!resource.exists() || !resource.isReadable()) {
-            throw new NoSuchFileException("파일을 읽을 수 없습니다: " + storedPath);
+        try {
+            Resource resource = new UrlResource(filePath.toUri());
+            if (!resource.exists() || !resource.isReadable()) {
+                throw new BusinessException(ErrorCode.FILE_READ_FAILED);
+            }
+            return resource;
+        } catch (BusinessException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("파일 리소스 조회 실패. filePath={}", filePath, e);
+            throw new BusinessException(ErrorCode.FILE_READ_FAILED);
         }
-
-        return resource;
     }
 
     /**
      * 업로드 파일의 기본 유효성을 검증합니다.
      *
      * @param file 검증할 업로드 파일
-     * @throws IllegalArgumentException 파일이 null/비어있음, 파일명 누락, 확장자 누락인 경우
+     * @throws BusinessException 파일이 null/비어있음, 파일명 누락, 확장자 누락/허용되지 않음인 경우
      */
     private void validateFile(MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException("업로드 파일이 비어 있습니다.");
+            throw new BusinessException(ErrorCode.FILE_EMPTY);
         }
 
         String originalFilename = extractOriginalFilename(file);
         if (originalFilename.isBlank()) {
-            throw new IllegalArgumentException("파일명이 올바르지 않습니다.");
+            throw new BusinessException(ErrorCode.FILE_NAME_INVALID);
         }
 
         String extension = extractExtension(originalFilename);
-        if (extension.isBlank()) {
-            throw new IllegalArgumentException("파일 확장자가 없습니다.");
+        if (extension.isBlank() || !ALLOWED_IMAGE_EXTENSIONS.contains(extension)) {
+            throw new BusinessException(ErrorCode.FILE_EXTENSION_INVALID);
         }
     }
 
@@ -145,6 +180,7 @@ public class FileService {
 
     /**
      * 파일명에서 확장자를 추출합니다.
+     * 허용 확장자 목록은 {@link #ALLOWED_IMAGE_EXTENSIONS}에서 관리합니다.
      *
      * @param originalFilename 원본 파일명 또는 경로가 포함된 파일명
      * @return 소문자 확장자 (점 제외). 확장자가 없으면 빈 문자열
@@ -169,17 +205,17 @@ public class FileService {
      *
      * @param storedPathOrName 저장 상대 경로 또는 파일명
      * @return 업로드 루트 기준으로 해석된 실제 절대 경로
-     * @throws IllegalArgumentException 경로가 비어있거나 업로드 루트 밖을 가리키는 경우
+     * @throws BusinessException 경로가 비어있거나 업로드 루트 밖을 가리키는 경우
      */
     private Path resolvePath(String storedPathOrName) {
         if (storedPathOrName == null || storedPathOrName.isBlank()) {
-            throw new IllegalArgumentException("파일 경로가 비어 있습니다.");
+            throw new BusinessException(ErrorCode.FILE_PATH_INVALID);
         }
 
         Path root = getRootPath();
         Path resolved = root.resolve(storedPathOrName).normalize();
         if (!resolved.startsWith(root)) {
-            throw new IllegalArgumentException("잘못된 파일 경로입니다.");
+            throw new BusinessException(ErrorCode.FILE_PATH_INVALID);
         }
 
         return resolved;
@@ -207,7 +243,7 @@ public class FileService {
      * @param subDir         업로드 루트 하위 디렉터리명 (nullable)
      * @param storedFileName 저장 파일명
      * @return 정규화된 상대 경로
-     * @throws IllegalArgumentException 하위 디렉터리 경로가 절대 경로인 경우
+     * @throws BusinessException 하위 디렉터리 경로가 절대 경로인 경우
      */
     private String createRelativePath(String subDir, String storedFileName) {
         if (subDir == null || subDir.isBlank()) {
@@ -216,7 +252,7 @@ public class FileService {
 
         Path subDirPath = Paths.get(subDir.trim());
         if (subDirPath.isAbsolute()) {
-            throw new IllegalArgumentException("하위 디렉터리는 상대 경로여야 합니다.");
+            throw new BusinessException(ErrorCode.FILE_PATH_INVALID);
         }
 
         return subDirPath.resolve(storedFileName).toString();

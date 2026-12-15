@@ -1,5 +1,7 @@
 package com.example.shoppingmall.global.common.file;
 
+import com.example.shoppingmall.global.exception.BusinessException;
+import com.example.shoppingmall.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -17,7 +19,6 @@ import org.springframework.web.util.UriUtils;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -47,7 +48,7 @@ public class FileController {
     public ResponseEntity<Map<String, Object>> uploadFile(
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "subDir", required = false) String subDir
-    ) throws IOException {
+    ) {
         String storedPath = fileService.storeFile(file, subDir);
 
         Map<String, Object> response = new LinkedHashMap<>();
@@ -85,8 +86,11 @@ public class FileController {
                     .contentType(mediaType)
                     .header(HttpHeaders.CONTENT_DISPOSITION, contentDisposition)
                     .body(resource);
-        } catch (NoSuchFileException e) {
-            return ResponseEntity.notFound().build();
+        } catch (BusinessException e) {
+            if (e.getErrorCode() == ErrorCode.FILE_NOT_FOUND) {
+                return ResponseEntity.notFound().build();
+            }
+            throw e;
         }
     }
 
@@ -99,7 +103,7 @@ public class FileController {
      * @throws IllegalArgumentException 경로가 유효하지 않은 경우
      */
     @DeleteMapping
-    public ResponseEntity<Map<String, Object>> deleteFile(@RequestParam("path") String path) throws IOException {
+    public ResponseEntity<Map<String, Object>> deleteFile(@RequestParam("path") String path) {
         fileService.deleteFile(path);
 
         Map<String, Object> response = new LinkedHashMap<>();
