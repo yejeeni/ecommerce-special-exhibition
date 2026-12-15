@@ -52,9 +52,47 @@
 
 ## 코드
 
-- 패키지는 도메인별로 나눕니다: `product`, `exhibition`, `pattern`, `global`
+- 패키지는 도메인별로 나눕니다: `product`, `group`, `pattern`, `global`
 - 도메인 안에서 `controller / service / repository / entity / dto` 로 나눕니다.
 - Entity를 Controller에서 직접 반환하지 않고 DTO로 변환합니다.
+
+## Controller와 URL
+
+**URL**
+
+```
+페이지: /(admin/)[도메인]/...
+JSON:   /api/(admin/)[도메인]/...
+```
+
+- JSON 응답이면 맨 앞에 `/api` 를 붙입니다. (페이지와 JSON을 앞에서 바로 구분)
+- 관리자 기능이면 `/admin` 을 붙이고, 사용자 기능은 붙이지 않습니다.
+- `.do` 같은 접미사는 붙이지 않습니다.
+- 공통 경로는 클래스 위 `@RequestMapping` 에 적습니다.
+
+**클래스 이름**
+
+```
+[Admin] + [도메인] + [Api] + Controller
+```
+
+| 클래스 | 애너테이션 | URL |
+|---|---|---|
+| `AdminPatternController` | `@Controller` (페이지) | `/admin/pattern` |
+| `AdminPatternApiController` | `@RestController` (JSON) | `/api/admin/pattern` |
+| `PatternController` | `@Controller` (페이지) | `/pattern` |
+| `PatternApiController` | `@RestController` (JSON) | `/api/pattern` |
+
+- 관리자와 사용자, 페이지와 JSON을 각각 다른 Controller로 나눕니다.
+- 이름에 `Api` 가 있으면 `@RestController`, 없으면 `@Controller` 를 붙입니다.
+
+**페이지 반환값**
+
+- 템플릿 경로의 접두사(`classpath:/templates/`)와 접미사(`.html`)는 스프링 부트가 기본으로 붙여 주므로 따로 설정하지 않습니다.
+
+```java
+return "admin/pattern/patternRegister"; // templates/admin/pattern/patternRegister.html
+```
 
 ## JPA Entity
 
