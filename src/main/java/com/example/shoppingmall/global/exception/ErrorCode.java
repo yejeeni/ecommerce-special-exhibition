@@ -20,7 +20,6 @@ public enum ErrorCode {
   FILE_EMPTY(HttpStatus.BAD_REQUEST,                      "파일이 비어있습니다."),
   FILE_NAME_INVALID(HttpStatus.BAD_REQUEST,               "파일명이 올바르지 않습니다."),
   FILE_EXTENSION_INVALID(HttpStatus.BAD_REQUEST,          "파일확장자가 올바르지 않습니다."),
-  FILE_PATH_INVALID(HttpStatus.BAD_REQUEST,               "파일 경로가 올바르지 않습니다."), // 고민되는 점: fileService는 내부 다른 도메인에서 사용할건데 여기서 Path실수를 400에러로 볼 수 있는가?
 
   FILE_NOT_FOUND(HttpStatus.NOT_FOUND,                    "파일을 찾을 수 없습니다."),
 
@@ -28,7 +27,10 @@ public enum ErrorCode {
   FILE_STORE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR,     "파일 저장 중 I/O 실패했습니다."),
   FILE_DELETE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR,    "파일 삭제 중 I/O 실패했습니다."),
   FILE_DIRECTORY_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "파일 저장을 위한 디렉토리 생성에 실패했습니다."),
-  FILE_READ_FAILED(HttpStatus.INTERNAL_SERVER_ERROR,      "파일을 읽을 수 없습니다.");
+  FILE_READ_FAILED(HttpStatus.INTERNAL_SERVER_ERROR,      "파일을 읽을 수 없습니다."),
+  FILE_PATH_INVALID(HttpStatus.INTERNAL_SERVER_ERROR,               "파일 경로가 올바르지 않습니다.");
+
+
   // ------------------------------------------------------------------------------------------------------------
 
   private final HttpStatus status;
