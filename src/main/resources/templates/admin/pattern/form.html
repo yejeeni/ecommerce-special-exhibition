@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>패턴 등록</title>
+  <style>
+    .container {
+        width: fit-content;
+        border: 1px solid #000;
+        padding: 3px;
+        box-sizing: border-box;
+    }
+
+    button {
+        cursor: pointer;
+    }
+
+    table {
+        border: 1px solid #000;
+        border-spacing: 2px;
+    }
+
+    th, td {
+        border: 1px solid #000;
+        padding: 1px 2px;
+        white-space: nowrap;
+    }
+
+    th {
+        text-align: center;
+    }
+
+    .top-area {
+        margin-bottom: 20px;
+    }
+
+    .info-table {
+        margin-top: 20px;
+    }
+
+    .info-table input[type="text"] {
+        width: 175px;
+    }
+
+    .bottom-area {
+        display: flex;
+        gap: 5px;
+        align-items: flex-end;
+    }
+
+    .button-area {
+        margin-bottom: 15px;
+    }
+
+    .center {
+        text-align: center;
+    }
+
+    .right-table input[type="text"] {
+        width: 175px;
+    }
+
+    .pattern-row {
+        cursor: pointer;
+    }
+
+    .pattern-row.selected {
+        background-color: #e8f0fe;
+    }
+  </style>
+</head>
+<body>
+<h2>패턴 등록</h2>
+<div class="container">
+  <!-- 상단 패턴 정보 -->
+  <div class="top-area">
+    <button type="button" id="addPatternBtn">추가</button>
+    <table class="info-table">
+      <tr>
+        <th>기획전명</th>
+        <td>테스트기획전</td>
+      </tr>
+      <tr>
+        <th>패턴타입</th>
+        <td>
+          <select id="patternType">
+            <option th:each="t : ${patternTypes}" th:value="${t.code}" th:text="${t.label}">2단이미지</option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <th>패턴 순서</th>
+        <td><input type="number" id="patternSortOrder"></td>
+      </tr>
+      <tr>
+        <th>패턴 전시여부</th>
+        <td><input type="checkbox" id="patternVisible" checked></td>
+      </tr>
+    </table>
+  </div>
+  <!-- 하단 테이블 -->
+  <div class="bottom-area">
+    <!-- 패턴 목록 -->
+    <div class="left-area">
+      <div class="button-area">
+        <button type="button" id="deletePatternInfoBtn">삭제</button>
+      </div>
+      <table class="left-table">
+        <thead>
+        <tr>
+          <th></th>
+          <th>기획전명</th>
+          <th>패턴타입</th>
+          <th>패턴순서</th>
+          <th>패턴전시여부</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr class="pattern-row" th:each="p : ${patternInfos}"
+            th:data-pattern-id="${p.id}"
+            th:data-pattern-key="${p.id}"
+            th:data-type="${p.type}"
+            th:data-sort-order="${p.sortOrder}">
+          <td><input type="checkbox" class="pattern-info-check"></td>
+          <td th:text="${p.groupName}">테스트기획전</td>
+          <td th:text="${p.typeName}">2단이미지</td>
+          <td th:text="${p.sortOrder}">1</td>
+          <td><input type="checkbox" th:checked="${p.visible}"></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 패턴 상세 목록 -->
+    <div class="right-area">
+      <div class="button-area">
+        <button type="button">추가</button>
+        |
+        <button type="button">삭제</button>
+      </div>
+      <table class="right-table">
+        <thead>
+        <tr>
+          <th></th>
+          <th>패턴상세타입</th>
+          <th>패턴상세이미지</th>
+          <th>패턴상세텍스트</th>
+          <th>패턴상세동영상</th>
+          <th>패턴전시여부</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- 패턴 행을 클릭하면 JS가 패턴타입에 맞는 줄 수만큼 상세 행을 만들어 넣음 -->
+        </tbody>
+      </table>
+      <!-- 패턴 상세 행 틀 -->
+      <template id="detailRowTemplate">
+        <tr class="pattern-detail-row">
+          <td><input type="checkbox" class="pattern-detail-check"></td>
+          <td>
+            <select class="detail-type">
+              <option value="img">이미지</option>
+              <option value="text">텍스트</option>
+              <option value="movie">동영상</option>
+            </select>
+          </td>
+          <td><input type="file" class="detail-image"></td>
+          <td class="center"><input type="text" class="detail-desc" placeholder="패턴텍스트입력"></td>
+          <td class="center"><input type="text" class="detail-movie" placeholder="패턴동영상url"></td>
+          <td><input type="checkbox" class="detail-visible" checked></td>
+        </tr>
+      </template>
+    </div>
+  </div>
+</div>
+<button type="button">저장</button>
+<script>
+  // 추가 버튼: 입력값으로 패턴 목록에 행 추가 (DB 저장 말고 화면에만)
+  document.getElementById('addPatternBtn').addEventListener('click', () => {
+      const typeSelect = document.getElementById('patternType');
+      const sortOrder = document.getElementById('patternSortOrder').value;
+      const visible = document.getElementById('patternVisible').checked;
+
+      // 패턴 순서는 1 이상의 정수
+      if (!/^[1-9]\d*$/.test(sortOrder)) {
+          alert('패턴 순서는 1 이상의 숫자로 입력해주세요.');
+          return;
+      }
+
+      // 패턴 순서 중복 체크 (현재 화면 목록 기준)
+      const isDuplicate = [...document.querySelectorAll('.pattern-row')]
+          .some(row => row.dataset.sortOrder === sortOrder);
+      if (isDuplicate) {
+          alert('이미 사용 중인 순서입니다.');
+          return;
+      }
+
+      const row = document.createElement('tr');
+      row.className = 'pattern-row';
+      row.dataset.patternKey = 'new-' + (++newPatternSeq); // 새 행은 id가 없으므로 임시 키로 상세와 연결
+      row.dataset.type = typeSelect.value; // 새 행은 data-pattern-id 없는 상태이므로 저장 시 db에 추가해줄 데이터
+      row.dataset.sortOrder = sortOrder; // 중복 체크, 저장할 때 사용
+
+      row.innerHTML = `
+          <td><input type="checkbox" class="pattern-info-check"></td>
+          <td>테스트기획전</td>
+          <td>${typeSelect.options[typeSelect.selectedIndex].text}</td>
+          <td>${sortOrder}</td>
+          <td><input type="checkbox" ${visible ? 'checked' : ''}></td>
+      `;
+
+      document.querySelector('.left-table tbody').appendChild(row);
+  });
+
+  // 삭제 버튼: 체크한 패턴 행을 화면에서 제거 (DB 삭제 아님)
+  document.getElementById('deletePatternInfoBtn').addEventListener('click', () => {
+      const checkedRows = [...document.querySelectorAll('.pattern-info-check:checked')]
+          .map(check => check.closest('tr'));
+
+      if (checkedRows.length === 0) {
+          alert('삭제할 패턴을 선택해주세요.');
+          return;
+      }
+
+      if (!confirm('선택한 패턴 ' + checkedRows.length + '개를 삭제하시겠습니까?\n패턴의 상세 항목도 함께 삭제됩니다.')) {
+          return;
+      }
+
+      checkedRows.forEach(row => {
+          // 해당 패턴의 상세 행도 같이 제거 (새로 추가한 패턴은 임시 키로 연결되어 있음)
+          getDetailRows(row.dataset.patternKey).forEach(detailRow => detailRow.remove());
+          row.remove();
+      });
+  });
+
+  // 패턴타입별 상세 줄 수
+  const DETAIL_ROW_COUNT = { img1: 2, img2: 4, text: 1, movie: 1 };
+  // 패턴타입별 상세타입 기본값
+  const DEFAULT_DETAIL_TYPE = { img1: 'img', img2: 'img', text: 'text', movie: 'movie' };
+
+  const detailTbody = document.querySelector('.right-table tbody');
+  const detailRowTemplate = document.getElementById('detailRowTemplate');
+  let newPatternSeq = 0; // 새 패턴 임시 키 번호 (new-1, new-2 ...)
+
+  // 해당 패턴의 상세 행 목록
+  function getDetailRows(patternKey) {
+      return detailTbody.querySelectorAll('.pattern-detail-row[data-pattern-key="' + patternKey + '"]');
+  }
+
+  // 패턴타입에 맞는 줄 수만큼 빈 상세 행 만들기
+  function createDetailRows(patternRow) {
+      const type = patternRow.dataset.type;
+      const count = DETAIL_ROW_COUNT[type] || 1;
+
+      for (let i = 0; i < count; i++) {
+          const detailRow = detailRowTemplate.content.firstElementChild.cloneNode(true);
+          detailRow.dataset.patternKey = patternRow.dataset.patternKey;
+          detailRow.querySelector('.detail-type').value = DEFAULT_DETAIL_TYPE[type];
+          applyDetailType(detailRow);
+          detailTbody.appendChild(detailRow);
+      }
+  }
+
+  // 상세타입에 맞는 입력칸만 활성화 (이미지 → 파일, 텍스트 → 텍스트, 동영상 → 동영상 url)
+  function applyDetailType(detailRow) {
+      const detailType = detailRow.querySelector('.detail-type').value;
+      detailRow.querySelector('.detail-image').disabled = detailType !== 'img';
+      detailRow.querySelector('.detail-desc').disabled = detailType !== 'text';
+      detailRow.querySelector('.detail-movie').disabled = detailType !== 'movie';
+  }
+
+  // 상세타입 변경 시 입력칸 활성화 다시 적용
+  detailTbody.addEventListener('change', event => {
+      if (event.target.classList.contains('detail-type')) {
+          applyDetailType(event.target.closest('.pattern-detail-row'));
+      }
+  });
+
+  // 선택한 패턴의 상세 행만 보여주기 (처음 선택한 패턴이면 상세 행 생성)
+  function selectPattern(patternRow) {
+      document.querySelectorAll('.pattern-row').forEach(row => row.classList.remove('selected'));
+      patternRow.classList.add('selected');
+
+      const patternKey = patternRow.dataset.patternKey;
+      if (getDetailRows(patternKey).length === 0) {
+          createDetailRows(patternRow);
+      }
+
+      detailTbody.querySelectorAll('.pattern-detail-row').forEach(row => {
+          row.style.display = row.dataset.patternKey === patternKey ? '' : 'none';
+      });
+  }
+
+  // 패턴 목록 클릭
+  document.querySelector('.left-table tbody').addEventListener('click', event => {
+      const patternRow = event.target.closest('.pattern-row');
+      if (patternRow) {
+          selectPattern(patternRow);
+      }
+  });
+</script>
+
+</body>
+</html>

@@ -28,9 +28,12 @@ public enum ErrorCode {
   FILE_DELETE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR,    "파일 삭제 중 I/O 실패했습니다."),
   FILE_DIRECTORY_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "파일 저장을 위한 디렉토리 생성에 실패했습니다."),
   FILE_READ_FAILED(HttpStatus.INTERNAL_SERVER_ERROR,      "파일을 읽을 수 없습니다."),
-  FILE_PATH_INVALID(HttpStatus.INTERNAL_SERVER_ERROR,               "파일 경로가 올바르지 않습니다.");
+  FILE_PATH_INVALID(HttpStatus.INTERNAL_SERVER_ERROR,               "파일 경로가 올바르지 않습니다."),
+  // ------------------------------------------------------------------------------------------------------------
 
-
+  // 기획전용 ------------------------------------------------------------------------------------------------------
+  // 4XX 에러
+  GROUP_NOT_FOUND(HttpStatus.NOT_FOUND, "기획전 정보를 찾을 수 없습니다.");
   // ------------------------------------------------------------------------------------------------------------
 
   private final HttpStatus status;
