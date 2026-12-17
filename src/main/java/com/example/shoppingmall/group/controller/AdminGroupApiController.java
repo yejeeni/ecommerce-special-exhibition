@@ -10,12 +10,12 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/admin/group/")
+@RequestMapping("/api/admin/group")
 public class AdminGroupApiController {
 
     private final AdminGroupApiService groupService;
 
-    @PostMapping("form")
+    @PostMapping
     public ResponseEntity<Result<Long>> saveGroup(
         @ModelAttribute GroupInfoRequestDto dto,
         @RequestParam(value = "image", required = false) MultipartFile image
@@ -24,7 +24,7 @@ public class AdminGroupApiController {
         return ResponseEntity.ok(new Result<>(id));
     }
 
-    @PutMapping("form/{id}")
+    @PutMapping("/{id}")
     public ResponseEntity<Result<Long>> modifyGroup(
             @PathVariable("id") Long id,
             @ModelAttribute GroupInfoRequestDto dto,

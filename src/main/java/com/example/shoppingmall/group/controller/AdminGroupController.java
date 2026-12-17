@@ -13,7 +13,7 @@ import java.util.Locale;
 
 @Controller
 @RequiredArgsConstructor
-@RequestMapping("/admin/group/")
+@RequestMapping("/admin/group")
 public class AdminGroupController {
 
     private final AdminGroupService groupService;
@@ -25,7 +25,7 @@ public class AdminGroupController {
      * @param model
      * @return
      */
-    @GetMapping("form")
+    @GetMapping("/form")
     public String groupForm(Locale locale, Model model, @RequestParam(value = "id", required = false) Long id) {
         // id값을 입력받았으면 기존 값 들고오기
         if (id != null) {
@@ -35,7 +35,7 @@ public class AdminGroupController {
         return "admin/group/form";
     }
 
-    @GetMapping("detail")
+    @GetMapping("/detail")
     public String groupDetail(Locale locale, Model model, @RequestParam Long id) {
         return "admin/group/detail";
     }
