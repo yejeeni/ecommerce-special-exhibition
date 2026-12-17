@@ -2,6 +2,7 @@ package com.example.shoppingmall.product.entity;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -35,16 +36,15 @@ public class ProductInfo {
   private String image;
 
   /**
-   * 생성메서드
+   * 생성자 (빌더로만 생성)
    */
-  public static ProductInfo createProductInfo(String brand, String category, String name, Integer price, String image) {
-    ProductInfo product = new ProductInfo();
-    product.brand = brand;
-    product.category = category;
-    product.name = name;
-    product.price = price;
-    product.image = image;
-    product.visible = true;
-    return product;
+  @Builder
+  private ProductInfo(String brand, String category, String name, Integer price, String image, Boolean visible) {
+    this.brand = brand;
+    this.category = category;
+    this.name = name;
+    this.price = price;
+    this.image = image;
+    this.visible = visible;
   }
 }

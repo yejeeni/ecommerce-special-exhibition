@@ -1,0 +1,49 @@
+package com.example.shoppingmall.pattern.controller;
+
+import com.example.shoppingmall.group.dto.ProductGroupInfoDto;
+import com.example.shoppingmall.group.service.AdminGroupService;
+import com.example.shoppingmall.pattern.dto.PatternInfoDto;
+import com.example.shoppingmall.pattern.dto.PatternInfoForm;
+import com.example.shoppingmall.pattern.entity.PatternType;
+import com.example.shoppingmall.pattern.service.PatternService;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+@Controller
+@RequiredArgsConstructor
+@RequestMapping("/admin/pattern")
+public class AdminPatternController {
+
+  private final PatternService patternService;
+  private final AdminGroupService adminGroupService;
+
+  /**
+   * 상단 패턴 관리 페이지 (목록 조회, 추가/수정/삭제 후 저장)
+   *
+   * @param model
+   * @return
+   */
+  @GetMapping("/form")
+  public String patternForm(@RequestParam Long groupId, Model model) {
+    ProductGroupInfoDto group = adminGroupService.selectGroup(groupId);
+    model.addAttribute("group", group);
+
+    // 상단 패턴 목록
+    List<PatternInfoDto> patternInfos = patternService.findPatternInfos(groupId);
+    model.addAttribute("patternInfos", patternInfos);
+
+    // 패턴 타입 select 옵션
+    model.addAttribute("patternTypes", PatternType.values());
+
+    // 폼 초기화
+    PatternInfoForm form = new PatternInfoForm();
+    model.addAttribute("patternInfoForm", form);
+
+    return "admin/pattern/form";
+  }
+}
