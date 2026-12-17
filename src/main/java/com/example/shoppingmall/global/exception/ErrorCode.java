@@ -33,8 +33,7 @@ public enum ErrorCode {
 
   // Group (관리자)용 -----------------------------------------------------------------------------------------------
   // 4xx
-  IS_NOT_NUMBER(HttpStatus.BAD_REQUEST,                   "id로는 숫자만 받습니다."),
-  GROUP_NOT_FOUND(HttpStatus.BAD_REQUEST,                 "id에 해당하는 기획전이 존재하지 않습니다.");
+  GROUP_NOT_FOUND(HttpStatus.BAD_REQUEST, "id에 해당하는 기획전이 존재하지 않습니다.");
 
 
   // 5xx

@@ -1,7 +1,5 @@
 package com.example.shoppingmall.group.controller;
 
-import com.example.shoppingmall.global.exception.BusinessException;
-import com.example.shoppingmall.global.exception.ErrorCode;
 import com.example.shoppingmall.group.dto.ProductGroupInfoDto;
 import com.example.shoppingmall.group.service.AdminGroupService;
 import lombok.RequiredArgsConstructor;
@@ -28,9 +26,9 @@ public class AdminGroupController {
      * @return
      */
     @GetMapping("form")
-    public String groupForm(Locale locale, Model model, @RequestParam(value = "id", required = false) String id) {
+    public String groupForm(Locale locale, Model model, @RequestParam(value = "id", required = false) Long id) {
         // id값을 입력받았으면 기존 값 들고오기
-        if (id != null && !id.isBlank()) {
+        if (id != null) {
             ProductGroupInfoDto dto = groupService.selectGroup(id);
             model.addAttribute("dto", dto);
         }
@@ -38,13 +36,7 @@ public class AdminGroupController {
     }
 
     @GetMapping("detail")
-    public String groupDetail(Locale locale, Model model, @RequestParam String id) {
-        boolean isNumberic = id.matches("\\d+");
-        if(!isNumberic) {
-            throw new BusinessException(ErrorCode.IS_NOT_NUMBER);
-        }
-
-
+    public String groupDetail(Locale locale, Model model, @RequestParam Long id) {
         return "admin/group/detail";
     }
 }

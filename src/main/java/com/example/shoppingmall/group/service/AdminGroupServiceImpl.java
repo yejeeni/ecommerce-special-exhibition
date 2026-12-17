@@ -15,21 +15,15 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class AdminGroupServiceImpl implements AdminGroupService {
 
-    private ProductGroupInfoRepository InfoRepository;
-    private ProductGroupProductRepository ProductRepository;
+    private final ProductGroupInfoRepository infoRepository;
+    private final ProductGroupProductRepository productRepository;
 
     @Override
-    public ProductGroupInfoDto selectGroup(String id) {
+    public ProductGroupInfoDto selectGroup(Long id) {
+        // 입력받은 id에 해당하는 기획전이 없다면 예외처리
+        ProductGroupInfo entity = infoRepository.findById(id)
+                .orElseThrow(() -> new BusinessException(ErrorCode.GROUP_NOT_FOUND));
 
-        // 1. id각 숫자가 아니면 error 반환
-        boolean isNumberic = id.matches("\\d+");
-        if(!isNumberic) {
-            log.error("group의 id 값으로 숫자외의 입력이 들어옴: " + id);
-            throw new BusinessException(ErrorCode.IS_NOT_NUMBER);
-        }
-
-        // 검색 -> 입력받은 id에 해당하는 기획전이 없다면 예외처리
-        ProductGroupInfo entity = InfoRepository.findById(Long.parseLong(id)).orElseThrow(() -> new BusinessException(ErrorCode.GROUP_NOT_FOUND));
         return ProductGroupInfoDto.builder()
                 .id(entity.getId())
                 .brand(entity.getBrand())
