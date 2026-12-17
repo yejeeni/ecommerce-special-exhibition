@@ -1,5 +1,7 @@
 package com.example.shoppingmall.pattern.controller;
 
+import com.example.shoppingmall.group.dto.ProductGroupInfoDto;
+import com.example.shoppingmall.group.service.AdminGroupService;
 import com.example.shoppingmall.pattern.dto.PatternInfoDto;
 import com.example.shoppingmall.pattern.dto.PatternInfoForm;
 import com.example.shoppingmall.pattern.entity.PatternType;
@@ -10,15 +12,15 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/admin/pattern")
 public class AdminPatternController {
 
-  private static final Long GROUP_ID = 1L; // TODO 나중에 기획전 검색으로 변경하기
-
   private final PatternService patternService;
+  private final AdminGroupService adminGroupService;
 
   /**
    * 상단 패턴 관리 페이지 (목록 조회, 추가/수정/삭제 후 저장)
@@ -27,9 +29,12 @@ public class AdminPatternController {
    * @return
    */
   @GetMapping("/form")
-  public String patternForm(Model model) {
+  public String patternForm(@RequestParam Long groupId, Model model) {
+    ProductGroupInfoDto group = adminGroupService.selectGroup(groupId);
+    model.addAttribute("group", group);
+
     // 상단 패턴 목록
-    List<PatternInfoDto> patternInfos = patternService.findPatternInfos(GROUP_ID);
+    List<PatternInfoDto> patternInfos = patternService.findPatternInfos(groupId);
     model.addAttribute("patternInfos", patternInfos);
 
     // 패턴 타입 select 옵션

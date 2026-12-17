@@ -78,7 +78,7 @@
     <table class="info-table">
       <tr>
         <th>기획전명</th>
-        <td>테스트기획전</td>
+        <td th:text="${group.name}">테스트기획전</td>
       </tr>
       <tr>
         <th>패턴타입</th>
@@ -123,7 +123,7 @@
             th:data-sort-order="${p.sortOrder}"
             th:data-visible="${p.visible}">
           <td><input type="checkbox" class="pattern-info-check"></td>
-          <td th:text="${p.groupName}">테스트기획전</td>
+          <td th:text="${group.name}">테스트기획전</td>
           <td th:text="${p.typeName}">2단이미지</td>
           <td th:text="${p.sortOrder}">1</td>
           <td><input type="checkbox" th:checked="${p.visible}"></td>
@@ -175,7 +175,10 @@
   </div>
 </div>
 <button type="button" id="savePatternBtn">저장</button>
-<script>
+<script th:inline="javascript">
+  const GROUP_ID = /*[[${group.id}]]*/ null;
+  const GROUP_NAME = /*[[${group.name}]]*/ '';
+
   // 추가 버튼: 입력값으로 패턴 목록에 행 추가 (DB 저장 말고 화면에만)
   document.getElementById('addPatternBtn').addEventListener('click', () => {
       const typeSelect = document.getElementById('patternType');
@@ -204,7 +207,7 @@
 
       row.innerHTML = `
           <td><input type="checkbox" class="pattern-info-check"></td>
-          <td>테스트기획전</td>
+          <td>${GROUP_NAME}</td>
           <td>${typeSelect.options[typeSelect.selectedIndex].text}</td>
           <td>${sortOrder}</td>
           <td><input type="checkbox" ${visible ? 'checked' : ''}></td>
@@ -335,7 +338,7 @@
       }
 
       // 서버로 보낼 데이터 (SavePatternInfoRequest)
-      const response = await fetch('/api/admin/pattern', {
+      const response = await fetch('/api/admin/pattern?groupId=' + GROUP_ID, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
