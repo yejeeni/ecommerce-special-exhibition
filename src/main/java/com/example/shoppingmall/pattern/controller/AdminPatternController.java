@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller
@@ -23,6 +22,7 @@ public class AdminPatternController {
 
   /**
    * 상단 패턴 등록 페이지
+   *
    * @param model
    * @return
    */
@@ -42,17 +42,4 @@ public class AdminPatternController {
 
     return "admin/pattern/form";
   }
-
-  /**
-   * 상단 패턴 등록
-   * @param form
-   * @return
-   * TODO 나중에 재설정해야함
-   */
-  @PostMapping("/save")
-  public String register(PatternInfoForm form) {
-    patternService.savePattern(GROUP_ID, form.getType(), form.getSortOrder(), form.getVisible());
-    return "redirect:/admin/pattern/form";
-  }
-
 }

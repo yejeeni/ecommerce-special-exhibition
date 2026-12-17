@@ -3,6 +3,7 @@ package com.example.shoppingmall.group.entity;
 import com.example.shoppingmall.product.entity.ProductInfo;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -31,13 +32,12 @@ public class ProductGroupProduct {
   private Boolean visible;
 
   /**
-   * 생성 메서드
+   * 생성자 (빌더로만 생성)
    */
-  public static ProductGroupProduct createProductGroupProduct(ProductGroupInfo productGroupInfo, ProductInfo productInfo) {
-    ProductGroupProduct productGroupProduct = new ProductGroupProduct();
-    productGroupProduct.productGroupInfo = productGroupInfo;
-    productGroupProduct.productInfo = productInfo;
-    productGroupProduct.visible = true;
-    return productGroupProduct;
+  @Builder
+  private ProductGroupProduct(ProductGroupInfo productGroupInfo, ProductInfo productInfo, Boolean visible) {
+    this.productGroupInfo = productGroupInfo;
+    this.productInfo = productInfo;
+    this.visible = visible;
   }
 }

@@ -1,12 +1,20 @@
 package com.example.shoppingmall.pattern.entity;
 
+import static jakarta.persistence.FetchType.LAZY;
+
 import com.example.shoppingmall.product.entity.ProductInfo;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import static jakarta.persistence.FetchType.LAZY;
 
 @Entity
 @Table(name = "PRODUCTPATTERNDETAIL")
@@ -43,19 +51,17 @@ public class ProductPatternDetail {
   private Boolean visible;
 
   /**
-   * 생성메서드
+   * 생성자 (빌더로만 생성)
    */
-  public static ProductPatternDetail createProductPatternDetail(ProductPatternInfo productPatternInfo, String type,
-      String image, String description, String movie,
+  @Builder
+  private ProductPatternDetail(ProductPatternInfo productPatternInfo, String type, String image, String description, String movie,
       ProductInfo productInfo, Boolean visible) {
-    ProductPatternDetail detail = new ProductPatternDetail();
-    detail.productPatternInfo = productPatternInfo;
-    detail.type = type;
-    detail.image = image;
-    detail.description = description;
-    detail.movie = movie;
-    detail.productInfo = productInfo;
-    detail.visible = visible;
-    return detail;
+    this.productPatternInfo = productPatternInfo;
+    this.type = type;
+    this.image = image;
+    this.description = description;
+    this.movie = movie;
+    this.productInfo = productInfo;
+    this.visible = visible;
   }
 }
