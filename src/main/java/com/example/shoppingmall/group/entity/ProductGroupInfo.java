@@ -1,9 +1,7 @@
 package com.example.shoppingmall.group.entity;
 
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -11,7 +9,10 @@ import java.time.LocalDate;
 @Entity
 @Table(name = "PRODUCTGROUPINFO")
 @Getter
+@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
+@Builder
 public class ProductGroupInfo {
 
   @Id

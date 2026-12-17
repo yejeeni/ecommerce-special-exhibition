@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>기획전 생성</title>
+</head>
+<body>
+    <div align="center">
+
+        <h2>기획전 등록</h2>
+        <table border="1">
+            <tr>
+                <td>기획전명</td>
+                <td>
+                    <input id="name" name="name" type="text"/>
+                </td>
+            </tr>
+            <tr>
+                <td>기획전브랜드</td>
+                <td>
+                    <select id="brand" name="brand"></select>
+                </td>
+            </tr>
+            <tr>
+                <td>기획전테마</td>
+                <td>
+                    <select id="theme" name="theme"></select>
+                </td>
+            </tr>
+            <tr>
+                <td>기획전이미지</td>
+                <td>
+                    <input id="image" name="image" type="file" accept="image/*" />
+                </td>
+            </tr>
+            <tr>
+                <td>기획전전시시작일</td>
+                <td>
+                    <input id="startDate" name="startDate" type="date" />
+                </td>
+            </tr>
+            <tr>
+                <td>기획전전시종료일</td>
+                <td>
+                    <input id="endDate" name="endDate" type="date" />
+                </td>
+            </tr>
+            <tr>
+                <td>상품할인율</td>
+                <td>
+                    <input id="discountRate" name="discountRate" type="number" min="0" max="100" step="1"/><label>%</label>
+                </td>
+            </tr>
+            <tr>
+                <td>기획전전시여부</td>
+                <td>
+                    <input id="visible" name="visible" type="checkbox" />
+                </td>
+            </tr>
+        </table>
+
+        <input id="saveBtn" type="button" value="저장">
+    </div>
+</body>
+<script type="text/javascript" th:src="@{/js/constants.js}"></script>
+<script th:inline="javascript">
+
+    // 쿼리 파람 가져오기
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id")?.trim() || null;
+    const isCreateMode = !id;
+
+    // model값 가져오기: 주석 처리된 부분이 서버 렌더링시 JSON 형태로 치환. 뒤에 붙은 null은 Thymeleaf가 처리하지 못하거나 model이 없을때
+    const dto = /*[[${dto}]]*/ null;
+
+    // select의 option을 채우기 위한 함수
+    function populateOptions(selectEl, items) {
+        items.forEach(element => {
+            let optionTag = document.createElement("option");
+            optionTag.textContent = element;
+            optionTag.value = element;
+            selectEl.appendChild(optionTag);
+        })
+    }
+
+    // 각 input 요소들 가져오기
+    const nameInput         = document.getElementById("name");
+    const brandInput        = document.getElementById("brand");
+    const themeInput        = document.getElementById("theme");
+    const imageInput        = document.getElementById("image");
+    const startDateInput    = document.getElementById("startDate");
+    const endDateInput      = document.getElementById("endDate");
+    const discountRateInput = document.getElementById("discountRate");
+    const visibleInput      = document.getElementById("visible");
+
+    populateOptions(brandInput, BRANDS);
+    populateOptions(themeInput, THEMES);
+
+    if (dto !== null && dto !== undefined) {
+        if (nameInput && dto.name != null) {
+            nameInput.value = dto.name;
+        }
+        if (brandInput && dto.brand != null) {
+            brandInput.value = dto.brand;
+        }
+        if (themeInput && dto.theme != null) {
+            themeInput.value = dto.theme;
+        }
+        if (startDateInput && dto.startDate != null) {
+            startDateInput.value = dto.startDate;
+        }
+        if (endDateInput && dto.endDate != null) {
+            endDateInput.value = dto.endDate;
+        }
+        if (discountRateInput && dto.discountRate != null) {
+            discountRateInput.value = dto.discountRate;
+        }
+        if (visibleInput && dto.visible != null) {
+            visibleInput.checked = Boolean(dto.visible);
+        }
+    }
+
+    function getTodayString() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, "0");
+        const day = String(now.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+    }
+
+    const todayStr = getTodayString();
+
+    // 달력 UI에서도 오늘 이전 날짜 선택 막기
+    if (startDateInput) {
+        startDateInput.min = isCreateMode ? todayStr : "";
+    }
+    if (endDateInput) {
+        endDateInput.min = isCreateMode
+            ? (startDateInput?.value && startDateInput.value > todayStr ? startDateInput.value : todayStr)
+            : (startDateInput?.value || "");
+    }
+
+    // 시작일 변경 시 종료일 min 동기화
+    if (startDateInput && endDateInput) {
+        startDateInput.addEventListener("change", () => {
+            if (isCreateMode) {
+                const minEnd = startDateInput.value && startDateInput.value > todayStr
+                    ? startDateInput.value
+                    : todayStr;
+                endDateInput.min = minEnd;
+                if (endDateInput.value && endDateInput.value < minEnd) {
+                    endDateInput.value = minEnd;
+                }
+            } else {
+                endDateInput.min = startDateInput.value || "";
+            }
+        });
+    }
+
+
+    document.getElementById("saveBtn").addEventListener('click', async () => {
+        // 현재 값을 객체에 담기
+        var request = {
+            name:           nameInput.value.trim(),
+            brand:          brandInput.value,
+            theme:          themeInput.value,
+            image:          imageInput.files[0],
+            startDate:      startDateInput.value.trim(),
+            endDate:        endDateInput.value.trim(),
+            discountRate:   discountRateInput.value.trim(),
+            visible:        visibleInput.checked
+        };
+
+        if (!isCreateMode && dto) {
+            const unchanged =
+                request.name === (dto.name ?? "") &&
+                request.brand === (dto.brand ?? "") &&
+                request.theme === (dto.theme ?? "") &&
+                !request.image && // 새 파일 선택 안 함 = 기존 이미지 유지
+                request.startDate === (dto.startDate ?? "") &&
+                request.endDate === (dto.endDate ?? "") &&
+                Number(request.discountRate) === Number(dto.discountRate) &&
+                request.visible === Boolean(dto.visible);
+
+            if (unchanged) {
+               // location.href = `/admin/group/registerProduct?id=${id}`;
+                return;
+            }
+        }
+
+        //검증
+        // 1. 이름이 입력이 되었는가
+        if(!request.name) {
+            nameInput.focus();
+            return alert("기획전명을 입력하세요.");
+        }
+        // 2. 브랜드가 선택지에 있는 것인가
+        if(!request.brand) {
+            brandInput.focus();
+            return alert("브랜드를 입력하세요.");
+        }
+        if(!BRANDS.includes(request.brand)) {
+            brandInput.focus();
+            return alert("선택지에서 브랜드를 골라주세요.");
+        }
+        // 3. 테마가 선택지에 있는 것인가
+        if(!request.theme) {
+            themeInput.focus();
+            return alert("테마를 입력해주세요.");
+        }
+        if(!THEMES.includes(request.theme)) {
+            themeInput.focus();
+            return alert("선택지에서 테마를 골라주세요");
+        }
+        // 4. 파일이 이미지 인가
+        if(!id && !request.image) {
+            return alert("이미지를 선택해주세요."); // 처음인 경우만 이미지 필수 선택, 수정때는 이미 이미지가 있을 테니까
+        }
+        // 이미지 파일이 맞는가?
+        if (request.image) {
+            const allowedExt = ["jpg", "jpeg", "png", "gif", "webp", "bmp"];
+            const ext = request.image.name.split(".").pop()?.toLowerCase();
+            if (!ext || !allowedExt.includes(ext)) {
+                imageInput.value = "";
+                return alert("이미지 파일만 업로드할 수 있습니다.");
+            }
+            //if (request.image.size > 1024 * 1024) {
+            //    imageInput.value = "";
+            //    return alert("이미지는 1MB 이하만 가능합니다.");
+            //}
+        }
+
+        // 5. 날짜가 실존하는 날짜인가 + 역전은 없었는가 + 이미 지난 날짜는 아닌가
+        if (!request.startDate) {
+            startDateInput.focus();
+            return alert("시작일을 입력해주세요.");
+        }
+        if (!request.endDate) {
+            endDateInput.focus();
+            return alert("종료일을 입력해주세요.");
+        }
+        if (isCreateMode && request.startDate < todayStr) {
+            startDateInput.focus();
+            return alert("시작일은 오늘보다 이전일 수 없습니다.");
+        }
+        if (isCreateMode && request.endDate < todayStr) {
+            endDateInput.focus();
+            return alert("종료일은 오늘보다 이전일 수 없습니다.");
+        }
+        if (request.startDate > request.endDate) {
+            endDateInput.focus();
+            return alert("종료일이 시작일보다 빠를 수 없습니다.");
+        }
+
+        // 6. discountRate가 양의 정수인가 + 100 이하의 숫자인가
+        if(!request.discountRate) {
+            discountRateInput.focus();
+            return alert("할인율을 입력해주세요.");
+        }
+        if(Number(request.discountRate) < 0 || Number(request.discountRate) > 100 || !Number.isInteger(Number(request.discountRate))) {
+            discountRateInput.focus();
+            return alert("할인율은 0~100 사이 정수로 입력해주세요.");
+        }
+
+        // 요청 날리기
+        const formData = new FormData();
+        formData.append("name", request.name);
+        formData.append("brand", request.brand);
+        formData.append("theme", request.theme);
+        formData.append("startDate", request.startDate);
+        formData.append("endDate", request.endDate);
+        formData.append("discountRate", request.discountRate);
+        formData.append("visible",  String(request.visible));
+
+        // 새로운 이미지가 들어온 경우
+        if (request.image) {
+            formData.append("image", request.image);
+        }
+
+        const url = isCreateMode ? "/api/admin/group/form" : "/api/admin/group/form/" + id
+        const method = isCreateMode ? "POST" : "PUT";
+
+        try {
+            const res = await fetch(
+                url,
+                {
+                    method,
+                    body: formData
+                });
+
+            if (!res.ok) {
+                let message = "저장에 실패했습니다.";
+                try {
+                    const err = await res.json();
+                    if (err && err.message) message = err.message;
+                } catch (_) {}
+                return alert(message);
+            }
+
+            const data = await res.json();
+            alert("저장되었습니다.");
+            location.href="/admin/group/detail?id=" + data.data; // 패턴 등록 + 상품 등록으로 이동
+        } catch (e) {
+            console.error(e);
+            alert("요청 중 오류가 발생했습니다.");
+        }
+
+    });
+
+
+</script>
+</html>
