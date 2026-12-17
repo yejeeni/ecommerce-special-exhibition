@@ -21,13 +21,13 @@ public class AdminPatternController {
   private final PatternService patternService;
 
   /**
-   * 상단 패턴 등록 페이지
+   * 상단 패턴 관리 페이지 (목록 조회, 추가/수정/삭제 후 저장)
    *
    * @param model
    * @return
    */
   @GetMapping("/form")
-  public String registerForm(Model model) {
+  public String patternForm(Model model) {
     // 상단 패턴 목록
     List<PatternInfoDto> patternInfos = patternService.findPatternInfos(GROUP_ID);
     model.addAttribute("patternInfos", patternInfos);
@@ -37,7 +37,6 @@ public class AdminPatternController {
 
     // 폼 초기화
     PatternInfoForm form = new PatternInfoForm();
-    form.setVisible(true); // 기본값 전시
     model.addAttribute("patternInfoForm", form);
 
     return "admin/pattern/form";

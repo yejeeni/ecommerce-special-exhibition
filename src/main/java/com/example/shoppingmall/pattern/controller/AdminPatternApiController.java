@@ -2,6 +2,7 @@ package com.example.shoppingmall.pattern.controller;
 
 import com.example.shoppingmall.pattern.dto.SavePatternInfoRequest;
 import com.example.shoppingmall.pattern.service.PatternService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,12 +22,10 @@ public class AdminPatternApiController {
   private final PatternService patternService;
 
   /**
-   * 기획전 상단 패턴 저장 (추가한 패턴 등록 + 기존 패턴 전시여부 수정)
-   *
-   * @param request
+   * 기획전 상단 패턴 저장 (추가한 패턴 등록, 전시여부 수정, 삭제한 패턴 삭제)
    */
   @PostMapping
-  public void savePatterns(@RequestBody SavePatternInfoRequest request) {
+  public void savePatterns(@RequestBody @Valid SavePatternInfoRequest request) {
     patternService.savePatterns(GROUP_ID, request);
   }
 }
