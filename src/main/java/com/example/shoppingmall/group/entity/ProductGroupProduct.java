@@ -40,4 +40,8 @@ public class ProductGroupProduct {
     this.productInfo = productInfo;
     this.visible = visible;
   }
+
+  public void changeVisible(Boolean visible) {
+    this.visible = visible;
+  }
 }

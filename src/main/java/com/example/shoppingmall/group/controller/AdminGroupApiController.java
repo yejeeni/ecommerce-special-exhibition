@@ -2,6 +2,7 @@ package com.example.shoppingmall.group.controller;
 
 import com.example.shoppingmall.global.common.Result;
 import com.example.shoppingmall.group.dto.GroupInfoRequestDto;
+import com.example.shoppingmall.group.dto.SaveProductsDto;
 import com.example.shoppingmall.group.service.AdminGroupApiService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -32,5 +33,14 @@ public class AdminGroupApiController {
     ) {
         groupService.updateGroup(id, dto, image);
         return ResponseEntity.ok(new Result<>(id));
+    }
+
+    @PutMapping("/{groupId}/products")
+    public ResponseEntity<Result<Void>> saveProducts(
+            @PathVariable Long groupId,
+            @RequestBody SaveProductsDto dto
+    ) {
+        groupService.saveProducts(groupId, dto);
+        return ResponseEntity.ok(new Result<>(null));
     }
 }

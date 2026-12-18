@@ -1,5 +1,7 @@
 package com.example.shoppingmall.group.controller;
 
+import com.example.shoppingmall.group.dto.GroupProductGroupDto;
+import com.example.shoppingmall.group.dto.GroupProductProductDto;
 import com.example.shoppingmall.group.dto.ProductGroupInfoDto;
 import com.example.shoppingmall.group.service.AdminGroupService;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.List;
 import java.util.Locale;
 
 @Controller
@@ -33,6 +36,24 @@ public class AdminGroupController {
             model.addAttribute("dto", dto);
         }
         return "admin/group/form";
+    }
+
+    @GetMapping("/productForm")
+    public String groupProduct(Locale locale, Model model, @RequestParam Long groupId) {
+
+        ProductGroupInfoDto groupInfo = groupService.selectGroup(groupId);
+        GroupProductGroupDto group = GroupProductGroupDto.builder()
+                .id(groupInfo.getId())
+                .brand(groupInfo.getBrand())
+                .discountRate(groupInfo.getDiscountRate())
+                .build();
+
+        List<GroupProductProductDto> products = groupService.selectProducts(groupId);
+
+        model.addAttribute("group", group);
+        model.addAttribute("products", products);
+
+        return "admin/group/productForm";
     }
 
     @GetMapping("/detail")
