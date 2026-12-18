@@ -23,6 +23,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * 관리자 기획전 쓰기 서비스 구현체.
+ * 기획전 생성·수정, 이미지 저장, 기획전 상품 변경분 반영을 트랜잭션으로 처리한다.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -35,6 +39,13 @@ public class AdminGroupApiServiceImpl implements AdminGroupApiService{
     private final String subDir = "group";
     private final ProductInfoRepository productInfoRepository;
 
+    /**
+     * 이미지를 저장하고 새 기획전을 생성한다.
+     *
+     * @param dto   기획전 생성 요청 정보
+     * @param image 기획전 대표 이미지
+     * @return 저장된 기획전 ID
+     */
     @Override
     public Long saveGroup(GroupInfoRequestDto dto, MultipartFile image) {
 
@@ -56,6 +67,14 @@ public class AdminGroupApiServiceImpl implements AdminGroupApiService{
         return entity.getId();
     }
 
+    /**
+     * 기획전 정보를 수정하고 이미지가 전달된 경우 대표 이미지를 교체한다.
+     *
+     * @param id    수정할 기획전 ID
+     * @param dto   기획전 수정 요청 정보
+     * @param image 교체할 대표 이미지. 비어 있으면 기존 이미지를 유지한다.
+     * @throws BusinessException 기획전이 존재하지 않을 경우
+     */
     @Override
     public void updateGroup(Long id, GroupInfoRequestDto dto, MultipartFile image) {
 
@@ -80,6 +99,17 @@ public class AdminGroupApiServiceImpl implements AdminGroupApiService{
         InfoRepository.saveAndFlush(entity);
     }
 
+    /**
+     * 기획전 상품 변경분을 순서대로 반영한다.
+     * 업데이트 → 삭제 → 추가 순으로 처리하며, 브랜드·중복·매핑 상태를 검증한 뒤 저장한다.
+     *
+     * @param groupId 기획전 ID
+     * @param dto     추가·수정·삭제할 상품 목록
+     * @throws BusinessException 요청 값이 올바르지 않거나(REQUEST_INVALID), 상품/PRODUCT_NOT_FOUND,
+     *                           기획전 매핑(GROUP_PRODUCT_NOT_FOUND), 브랜드(BRAND_MISMATCH),
+     *                           중복(DUPLICATE_REQUEST/ALREADY_EXISTS/DELETE_ADD_CONFLICT),
+     *                           저장 실패(SAVE_FAILED)에 해당하는 경우
+     */
     @Override
     public void saveProducts(Long groupId, SaveProductsDto dto) {
         if (dto == null
@@ -176,16 +206,36 @@ public class AdminGroupApiServiceImpl implements AdminGroupApiService{
         }
     }
 
+    /**
+     * 리스트가 null이거나 비어 있는지 확인한다.
+     *
+     * @param list 확인할 리스트
+     * @return null이거나 비어 있으면 true, 그렇지 않으면 false
+     */
     private boolean isEmpty(List<?> list) {
         return list == null || list.isEmpty();
     }
 
+    /**
+     * 상품 변경 요청 항목의 필수 값을 검증한다.
+     *
+     * @param product 검증할 상품 변경 항목
+     * @throws BusinessException product가 null이거나 productId/visible이 없을 경우
+     */
     private void validateGroupProduct(SaveProductsDto.GroupProduct product) {
         if (product == null || product.getProductId() == null || product.getVisible() == null) {
             throw new BusinessException(ErrorCode.GROUP_PRODUCT_REQUEST_INVALID);
         }
     }
 
+    /**
+     * 상품이 존재하고 기획전 브랜드와 일치하는지 검증한다.
+     *
+     * @param productId 검증할 상품 ID
+     * @param group     기획전 정보
+     * @return 조회된 상품 정보
+     * @throws BusinessException 상품이 없거나 기획전 브랜드와 다를 경우
+     */
     private ProductInfo validateProductInGroupBrand(Long productId, ProductGroupInfo group) {
         ProductInfo product = productInfoRepository.findById(productId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));

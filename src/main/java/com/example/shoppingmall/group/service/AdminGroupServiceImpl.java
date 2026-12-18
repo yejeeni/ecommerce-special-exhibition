@@ -21,6 +21,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * 관리자 화면용 기획전 조회 서비스 구현체.
+ * 읽기 전용 트랜잭션에서 기획전 정보와 브랜드 상품 목록을 조회한다.
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -32,6 +36,13 @@ public class AdminGroupServiceImpl implements AdminGroupService {
 
     private final ProductInfoRepository productInfoRepository;  // 다른 도메인의 레포지토리
 
+    /**
+     * 기획전 기본 정보를 조회해 DTO로 변환한다.
+     *
+     * @param id 기획전 ID
+     * @return 기획전 정보 DTO
+     * @throws BusinessException 기획전이 존재하지 않을 경우
+     */
     @Override
     public ProductGroupInfoDto selectGroup(Long id) {
         // 입력받은 id에 해당하는 기획전이 없다면 예외처리
@@ -51,6 +62,13 @@ public class AdminGroupServiceImpl implements AdminGroupService {
                 .build();
     }
 
+    /**
+     * 기획전 브랜드에 해당하는 전체 상품을 조회하고, 기획전에 등록된 상품은 전시여부를 함께 매핑한다.
+     *
+     * @param groupId 기획전 ID
+     * @return 상품 DTO 목록. 기획전 미등록 상품의 visible은 null이다.
+     * @throws BusinessException 기획전이 존재하지 않을 경우
+     */
     @Override
     public List<GroupProductProductDto> selectProducts(Long groupId) {
 
