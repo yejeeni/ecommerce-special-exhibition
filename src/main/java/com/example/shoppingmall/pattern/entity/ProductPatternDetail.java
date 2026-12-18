@@ -64,4 +64,17 @@ public class ProductPatternDetail {
     this.productInfo = productInfo;
     this.visible = visible;
   }
+
+  // 비즈니스로직
+
+  /**
+   * 패턴 상세 내용 변경
+   */
+  public void change(String type, String image, String description, String movie, Boolean visible) {
+    this.type = type;
+    this.image = image;
+    this.description = description;
+    this.movie = movie;
+    this.visible = visible;
+  }
 }

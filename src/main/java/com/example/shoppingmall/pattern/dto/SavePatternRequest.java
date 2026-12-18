@@ -16,13 +16,19 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class SavePatternInfoRequest {
+public class SavePatternRequest {
 
   @Valid
   private List<Create> created = new ArrayList<>(); // 생성 목록
   @Valid
   private List<Update> updated = new ArrayList<>(); // 수정 목록
   private List<Long> deletedIds = new ArrayList<>(); // 삭제할 패턴의 id 목록
+
+  @Valid
+  private List<DetailCreate> createdDetails = new ArrayList<>(); // 상세 생성 목록
+  @Valid
+  private List<DetailUpdate> updatedDetails = new ArrayList<>(); // 상세 수정 목록
+  private List<Long> deletedDetailIds = new ArrayList<>(); // 삭제할 상세의 id 목록
 
   /**
    * 등록할 패턴
@@ -40,6 +46,9 @@ public class SavePatternInfoRequest {
 
     @NotNull(message = "패턴 전시여부가 없습니다.")
     private Boolean visible;
+
+    @Valid
+    private List<DetailCreate> details = new ArrayList<>(); // 새 패턴의 상세 목록
   }
 
   /**
@@ -53,6 +62,47 @@ public class SavePatternInfoRequest {
     private Long id;
 
     @NotNull(message = "패턴 전시여부가 없습니다.")
+    private Boolean visible;
+  }
+
+  /**
+   * 등록할 패턴 상세
+   */
+  @Getter
+  @Setter
+  public static class DetailCreate {
+
+    private Long patternInfoId; // 기존 패턴에 추가할 때만 사용, 새 패턴 안에 있을 때는 null
+
+    @NotBlank(message = "패턴 상세 타입을 선택해주세요.")
+    private String type;
+
+    private String image;
+    private String description;
+    private String movie;
+
+    @NotNull(message = "패턴 상세 전시여부가 없습니다.")
+    private Boolean visible;
+  }
+
+  /**
+   * 수정할 패턴 상세
+   */
+  @Getter
+  @Setter
+  public static class DetailUpdate {
+
+    @NotNull(message = "수정할 패턴 상세정보가 없습니다.")
+    private Long id;
+
+    @NotBlank(message = "패턴 상세 타입을 선택해주세요.")
+    private String type;
+
+    private String image;
+    private String description;
+    private String movie;
+
+    @NotNull(message = "패턴 상세 전시여부가 없습니다.")
     private Boolean visible;
   }
 }
