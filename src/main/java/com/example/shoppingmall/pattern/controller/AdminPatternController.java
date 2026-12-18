@@ -2,6 +2,7 @@ package com.example.shoppingmall.pattern.controller;
 
 import com.example.shoppingmall.group.dto.ProductGroupInfoDto;
 import com.example.shoppingmall.group.service.AdminGroupService;
+import com.example.shoppingmall.pattern.dto.PatternDetailDto;
 import com.example.shoppingmall.pattern.dto.PatternInfoDto;
 import com.example.shoppingmall.pattern.dto.PatternInfoForm;
 import com.example.shoppingmall.pattern.entity.PatternType;
@@ -39,6 +40,10 @@ public class AdminPatternController {
 
     // 패턴 타입 select 옵션
     model.addAttribute("patternTypes", PatternType.values());
+
+    // 패턴 상세 목록
+    List<PatternDetailDto> patternDetails = patternService.findPatternDetails(groupId);
+    model.addAttribute("patternDetails", patternDetails);
 
     // 폼 초기화
     PatternInfoForm form = new PatternInfoForm();

@@ -135,9 +135,9 @@
     <!-- 패턴 상세 목록 -->
     <div class="right-area">
       <div class="button-area">
-        <button type="button">추가</button>
+        <button type="button" id="addPatternDetailBtn">추가</button>
         |
-        <button type="button">삭제</button>
+        <button type="button" id="deletePatternDetailBtn">삭제</button>
       </div>
       <table class="right-table">
         <thead>
@@ -151,7 +151,28 @@
         </tr>
         </thead>
         <tbody>
-        <!-- 패턴 행을 클릭하면 JS가 패턴타입에 맞는 줄 수만큼 상세 행을 만들어 넣음 -->
+        <!-- 저장된 상세: 패턴 행의 data-pattern-key(패턴 id)와 같은 키로 연결, 패턴을 클릭하면 보임 -->
+        <!-- 상세가 없는 패턴을 클릭하면 JS가 빈 상세 행 1줄을 만들어 넣음 -->
+        <tr class="pattern-detail-row" th:each="d : ${patternDetails}"
+            th:data-detail-id="${d.id}"
+            th:data-pattern-key="${d.patternInfoId}"
+            style="display: none">
+          <td><input type="checkbox" class="pattern-detail-check"></td>
+          <td>
+            <select class="detail-type">
+              <option value="img" th:selected="${d.type == 'img'}">이미지</option>
+              <option value="text" th:selected="${d.type == 'text'}">텍스트</option>
+              <option value="movie" th:selected="${d.type == 'movie'}">동영상</option>
+            </select>
+          </td>
+          <td>
+            <span class="detail-image-name" th:text="${d.image}">a.jpg</span>
+            <input type="file" class="detail-image">
+          </td>
+          <td class="center"><input type="text" class="detail-desc" th:value="${d.description}" placeholder="패턴텍스트입력"></td>
+          <td class="center"><input type="text" class="detail-movie" th:value="${d.movie}" placeholder="패턴동영상url"></td>
+          <td><input type="checkbox" class="detail-visible" th:checked="${d.visible}"></td>
+        </tr>
         </tbody>
       </table>
       <!-- 패턴 상세 행 틀 -->
@@ -242,8 +263,6 @@
       });
   });
 
-  // 패턴타입별 상세 줄 수
-  const DETAIL_ROW_COUNT = { img1: 2, img2: 4, text: 1, movie: 1 };
   // 패턴타입별 상세타입 기본값
   const DEFAULT_DETAIL_TYPE = { img1: 'img', img2: 'img', text: 'text', movie: 'movie' };
 
@@ -257,19 +276,48 @@
       return detailTbody.querySelectorAll('.pattern-detail-row[data-pattern-key="' + patternKey + '"]');
   }
 
-  // 패턴타입에 맞는 줄 수만큼 빈 상세 행 만들기
-  function createDetailRows(patternRow) {
-      const type = patternRow.dataset.type;
-      const count = DETAIL_ROW_COUNT[type] || 1;
-
-      for (let i = 0; i < count; i++) {
-          const detailRow = detailRowTemplate.content.firstElementChild.cloneNode(true);
-          detailRow.dataset.patternKey = patternRow.dataset.patternKey;
-          detailRow.querySelector('.detail-type').value = DEFAULT_DETAIL_TYPE[type];
-          applyDetailType(detailRow);
-          detailTbody.appendChild(detailRow);
-      }
+  // 빈 상세 행 1줄 만들기 (패턴 키로 패턴 행과 연결)
+  function createDetailRow(patternRow) {
+      const detailRow = detailRowTemplate.content.firstElementChild.cloneNode(true);
+      detailRow.dataset.patternKey = patternRow.dataset.patternKey;
+      detailRow.querySelector('.detail-type').value = DEFAULT_DETAIL_TYPE[patternRow.dataset.type];
+      applyDetailType(detailRow);
+      detailTbody.appendChild(detailRow);
   }
+
+  // 상세 추가 버튼: 지금 선택한 패턴에만 상세 행 1줄 추가
+  document.getElementById('addPatternDetailBtn').addEventListener('click', () => {
+      const selectedRow = document.querySelector('.pattern-row.selected');
+      if (!selectedRow) {
+          alert('상세를 추가할 패턴을 먼저 선택해주세요.');
+          return;
+      }
+      createDetailRow(selectedRow);
+  });
+
+  // 상세 삭제 버튼: 지금 선택한 패턴의 상세 중 체크한 행만 화면에서 제거
+  document.getElementById('deletePatternDetailBtn').addEventListener('click', () => {
+      const selectedRow = document.querySelector('.pattern-row.selected');
+      if (!selectedRow) {
+          alert('상세를 삭제할 패턴을 먼저 선택해주세요.');
+          return;
+      }
+
+      // 다른 패턴의 숨겨진 상세 행은 체크되어 있어도 제외
+      const checkedRows = [...getDetailRows(selectedRow.dataset.patternKey)]
+          .filter(row => row.querySelector('.pattern-detail-check').checked);
+
+      if (checkedRows.length === 0) {
+          alert('삭제할 상세를 선택해주세요.');
+          return;
+      }
+
+      if (!confirm('선택한 상세 ' + checkedRows.length + '개를 삭제하시겠습니까?')) {
+          return;
+      }
+
+      checkedRows.forEach(row => row.remove());
+  });
 
   // 상세타입에 맞는 입력칸만 활성화 (이미지: 파일, 텍스트: 텍스트, 동영상: 동영상 url)
   function applyDetailType(detailRow) {
@@ -278,6 +326,9 @@
       detailRow.querySelector('.detail-desc').disabled = detailType !== 'text';
       detailRow.querySelector('.detail-movie').disabled = detailType !== 'movie';
   }
+
+  // 서버에서 그린 저장된 상세 행도 상세타입에 맞게 입력칸 활성화
+  detailTbody.querySelectorAll('.pattern-detail-row').forEach(applyDetailType);
 
   // 상세타입 변경 시 입력칸 활성화 다시 적용
   detailTbody.addEventListener('change', event => {
@@ -293,7 +344,7 @@
 
       const patternKey = patternRow.dataset.patternKey;
       if (getDetailRows(patternKey).length === 0) {
-          createDetailRows(patternRow);
+          createDetailRow(patternRow); // 상세가 없으면 빈 상세 행 1줄로 시작
       }
 
       detailTbody.querySelectorAll('.pattern-detail-row').forEach(row => {
