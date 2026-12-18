@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>기획전 상품 등록</title>
+    <style>
+        .container {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .panel {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .panel table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .panel th,
+        .panel td {
+            padding: 8px;
+        }
+
+        .middle-actions {
+            display: flex;
+            align-items: center;
+            align-self: center;
+        }
+
+        .panel-top {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 8px;
+            min-height: 32px;
+        }
+
+        .bottom-actions {
+            display: flex;
+            justify-content: center;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+<h2>상품 등록</h2>
+<div class="container">
+    <div id="product" class="panel">
+        <div class="panel-top"></div>
+        <table border="1">
+            <thead>
+                <tr>
+                    <td></td>
+                    <td align="center">상품명</td>
+                    <td align="center">가격</td>
+                </tr>
+            </thead>
+            <tbody id="brandProductTbody">
+                <tr th:if="${#lists.isEmpty(products)}" class="empty-row">
+                    <td colspan="3" align="center">등록된 상품이 없습니다.</td>
+                </tr>
+                <tr th:each="product : ${products}"
+                    th:attr="data-product-id=${product.productId}, data-price=${product.price}">
+                    <td>
+                        <input type="checkbox" class="brandChk"
+                               th:value="${product.productId}"
+                               th:disabled="${product.visible != null}">
+                    </td>
+                    <td class="productName" th:text="${product.productName}">테스트 상품</td>
+                    <td class="productPrice" th:text="${#numbers.formatInteger(product.price, 3, 'COMMA')}">30,000</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div id="selectButton" class="middle-actions">
+        <button type="button" id="selectBtn">▶</button>
+    </div>
+
+    <div id="groupProduct" class="panel">
+        <div class="panel-top">
+            <button type="button" id="deleteBtn">삭제</button>
+        </div>
+        <table border="1">
+            <thead>
+                <tr>
+                    <td></td>
+                    <td align="center">상품명</td>
+                    <td align="center">가격</td>
+                    <td align="center">전시여부</td>
+                </tr>
+            </thead>
+            <tbody id="groupProductTbody">
+                <tr th:each="product : ${products}"
+                    th:if="${product.visible != null}"
+                    th:attr="data-product-id=${product.productId}, data-original-price=${product.price}">
+                    <td><input type="checkbox" class="groupProductChk" th:value="${product.productId}"></td>
+                    <td class="productName" th:text="${product.productName}">상품명</td>
+                    <td class="discountedPrice" th:text="${#numbers.formatInteger(T(java.lang.Math).round((product.price * (100 - group.discountRate) / 100).doubleValue()), 1, 'COMMA')}">27,000</td>
+                    <td><input type="checkbox" class="visibleChk" th:checked="${product.visible}"></td>
+                </tr>
+                <tr id="groupEmptyRow" class="empty-row">
+                    <td></td>
+                    <td align="center">-</td>
+                    <td align="center">-</td>
+                    <td align="center">-</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="bottom-actions">
+    <button type="button" id="saveBtn">저장</button>
+</div>
+</body>
+<script th:inline="javascript">
+    // 받아오는 값
+    const GROUP = /*[[${group}]]*/ null;
+    const PRODUCTS = /*[[${products}]]*/ null;
+    // console.log(GROUP);
+    // console.log(PRODUCTS);
+
+    const groupId = GROUP?.id;
+    const discountRate = Number(GROUP?.discountRate ?? 0);
+
+    // 초기 기획전 상품 상태(서버 렌더 기준) 스냅샷: productId -> visible
+    const originalGroupProducts = new Map(
+        (Array.isArray(PRODUCTS) ? PRODUCTS : [])
+            .filter((p) => p && p.visible !== null && p.visible !== undefined)
+            .map((p) => [Number(p.productId), Boolean(p.visible)])
+    );
+
+    function calcDiscountedPrice(originalPrice) {
+        const price = Number(originalPrice);
+        return Math.round((price * (100 - discountRate)) / 100); // 원 단위 반올림
+    }
+    function formatWon(price) {
+        return Number(price).toLocaleString('ko-KR');
+    }
+    function escapeHtml(str) {
+        return String(str)
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#39;');
+    }
+
+    function getBrandRowByProductId(productId) {
+        return document.querySelector(`#brandProductTbody tr[data-product-id="${CSS.escape(String(productId))}"]`);
+    }
+
+    function setBrandRowDisabled(productId, disabled) {
+        const row = getBrandRowByProductId(productId);
+        if (!row) return;
+        const chk = row.querySelector('.brandChk');
+        if (!chk) return;
+        chk.disabled = disabled;
+        if (disabled) chk.checked = false;
+    }
+
+    function syncBrandDisabledState() {
+        document.querySelectorAll('#brandProductTbody .brandChk').forEach((chk) => {
+            chk.disabled = false;
+            chk.checked = false;
+        });
+        document.querySelectorAll('#groupProductTbody tr[data-product-id]').forEach((tr) => {
+            setBrandRowDisabled(tr.dataset.productId, true);
+        });
+    }
+
+    function syncGroupEmptyRow() {
+        const emptyRow = document.getElementById('groupEmptyRow');
+        if (!emptyRow) return;
+        const hasProducts = document.querySelectorAll('#groupProductTbody tr[data-product-id]').length > 0;
+        emptyRow.style.display = hasProducts ? 'none' : '';
+    }
+
+    function createGroupProductRow({ productId, productName, originalPrice, visible }) {
+        const tr = document.createElement('tr');
+        tr.dataset.productId = String(productId);
+        tr.dataset.originalPrice = String(originalPrice);
+
+        const discountedPrice = calcDiscountedPrice(originalPrice);
+
+        tr.innerHTML = `
+            <td><input type="checkbox" class="groupProductChk" value="${escapeHtml(productId)}"></td>
+            <td class="productName">${escapeHtml(productName)}</td>
+            <td class="discountedPrice">${formatWon(discountedPrice)}</td>
+            <td><input type="checkbox" class="visibleChk" ${visible ? 'checked' : ''}></td>
+        `;
+        return tr;
+    }
+
+    // 초기 렌더된 하단 행 가격을 JS 계산값으로 통일
+    document.querySelectorAll('#groupProductTbody tr[data-product-id]').forEach((tr) => {
+        const originalPrice = Number(tr.dataset.originalPrice);
+        const priceCell = tr.querySelector('.discountedPrice');
+        if (priceCell && !Number.isNaN(originalPrice)) {
+            priceCell.textContent = formatWon(calcDiscountedPrice(originalPrice));
+        }
+    });
+    // 초기 상태: 하단에 이미 있는 상품은 상단에서 선택 불가
+    syncBrandDisabledState();
+    syncGroupEmptyRow();
+
+    // select에 추가
+    document.getElementById('selectBtn').addEventListener("click", function() {
+        const checked = document.querySelectorAll('#brandProductTbody .brandChk:checked');
+        const groupTbody = document.getElementById('groupProductTbody');
+
+        checked.forEach((chk) => {
+            const row = chk.closest('tr');
+            if (!row) return;
+
+            const productId = row.dataset.productId;
+            const exists = groupTbody.querySelector(`tr[data-product-id="${CSS.escape(String(productId))}"]`);
+            if (exists) {
+                chk.checked = false;
+                chk.disabled = true;
+                return;
+            }
+
+            const productName = row.querySelector('.productName')?.textContent?.trim() ?? '';
+            const originalPrice = Number(row.dataset.price);
+
+            const tr = createGroupProductRow({
+                productId,
+                productName,
+                originalPrice,
+                visible: true
+            });
+            groupTbody.appendChild(tr);
+
+            chk.checked = false;
+            chk.disabled = true;
+        });
+
+        syncGroupEmptyRow();
+    });
+
+    document.getElementById("deleteBtn").addEventListener("click", function() {
+        const checked = document.querySelectorAll('#groupProductTbody .groupProductChk:checked');
+
+        checked.forEach((chk) => {
+            const row = chk.closest('tr');
+            if (!row) return;
+
+            const productId = row.dataset.productId;
+            row.remove();
+            setBrandRowDisabled(productId, false); // 삭제 시 상단 다시 선택 가능
+        });
+
+        syncGroupEmptyRow();
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", async() => {
+        if (!groupId) {
+            alert('기획전 ID가 없습니다.');
+            return;
+        }
+
+        const currentRows = [...document.querySelectorAll('#groupProductTbody tr[data-product-id]')];
+        const current = new Map(currentRows.map((tr) => [
+            Number(tr.dataset.productId),
+            tr.querySelector('.visibleChk')?.checked ?? false
+        ]));
+
+        const added = [];
+        const updated = [];
+
+        for (const [productId, visible] of current.entries()) {
+            if (!originalGroupProducts.has(productId)) {
+                added.push({ productId, visible });
+            } else if (originalGroupProducts.get(productId) !== visible) {
+                updated.push({ productId, visible });
+            }
+        }
+
+        const deleted = [];
+        for (const productId of originalGroupProducts.keys()) {
+            if (!current.has(productId)) {
+                deleted.push(productId);
+            }
+        }
+
+        const payload = { added, updated, deleted };
+
+        try {
+            // 전체 상태 대신 변경분만 전송 (백엔드 저장 API 계약에 맞춰 조정 가능)
+            const res = await fetch(`/api/admin/group/${groupId}/products`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) {
+                let message = '저장에 실패했습니다.';
+                try {
+                    const err = await res.json();
+                    if (err && err.message) message = err.message;
+                } catch (_) {}
+                alert(message);
+                return;
+            }
+
+            // 저장 성공 시 현재 상태를 새 기준점으로 반영 (중복 저장 방지)
+            originalGroupProducts.clear();
+            for (const [productId, visible] of current.entries()) {
+                originalGroupProducts.set(productId, visible);
+            }
+
+            alert('저장되었습니다.');
+        } catch (e) {
+            console.error(e);
+            alert('요청 중 오류가 발생했습니다.');
+        }
+    });
+
+</script>
+</html>
