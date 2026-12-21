@@ -321,5 +321,32 @@
         }
     });
 
+    const brandTbody = document.getElementById('brandProductTbody');
+    brandTbody.addEventListener("click", function(e) {  
+        if (e.target.closest('input, label, button, a')) return;
+
+        const td = e.target.closest('td');
+        if (!td || !brandTbody.contains(td)) return;
+
+        const chk = td.querySelector('input[type="checkbox"]');
+        if (!chk || chk.disabled) return;
+
+        chk.checked = !chk.checked;
+
+    });
+    const groupTbody = document.getElementById('groupProductTbody');
+    groupTbody.addEventListener("click", function(e) {
+        if (e.target.closest('input, label, button, a')) return;
+
+        const td = e.target.closest('td');
+        if (!td || !groupTbody.contains(td)) return;
+
+        const chk = td.querySelector('input[type="checkbox"]');
+        if (!chk || chk.disabled) return;
+
+        chk.checked = !chk.checked;
+
+    });
+
 </script>
 </html>
