@@ -6,6 +6,10 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/**
+ * 기획전 기본 정보를 저장하는 엔티티.
+ * 브랜드, 테마, 이름, 이미지, 전시 기간, 할인율을 관리한다.
+ */
 @Entity
 @Table(name = "PRODUCTGROUPINFO")
 @Getter
@@ -45,7 +49,16 @@ public class ProductGroupInfo {
   private BigDecimal discountRate;
 
   /**
-   * 생성메서드
+   * 신규 기획전 엔티티를 생성한다. 생성 시 전시여부는 true로 설정된다.
+   *
+   * @param brand        기획전 브랜드
+   * @param theme        기획전 테마
+   * @param name         기획전 이름
+   * @param image        기획전 이미지 경로
+   * @param startDate    전시 시작일
+   * @param endDate      전시 종료일
+   * @param discountRate 기획전 할인율
+   * @return 생성된 기획전 엔티티
    */
   public static ProductGroupInfo createProductGroupInfo(String brand, String theme, String name, String image, LocalDate startDate,
       LocalDate endDate, BigDecimal discountRate) {

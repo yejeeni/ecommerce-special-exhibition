@@ -33,15 +33,24 @@ public enum ErrorCode {
   // Group (관리자)용 -----------------------------------------------------------------------------------------------
   // 4xx
   GROUP_NOT_FOUND(HttpStatus.NOT_FOUND, "기획전 정보를 찾을 수 없습니다."),
+  PRODUCT_NOT_FOUND(HttpStatus.NOT_FOUND, "상품 정보를 찾을 수 없습니다."),
+  GROUP_PRODUCT_NOT_FOUND(HttpStatus.NOT_FOUND, "기획전에 등록된 상품을 찾을 수 없습니다."),
+
+  GROUP_PRODUCT_REQUEST_INVALID(HttpStatus.BAD_REQUEST, "상품 변경 요청 값이 올바르지 않습니다."),
+  GROUP_PRODUCT_DUPLICATE_REQUEST(HttpStatus.BAD_REQUEST, "같은 상품이 중복 요청되었습니다."),
+
+  GROUP_PRODUCT_BRAND_MISMATCH(HttpStatus.BAD_REQUEST, "해당 기획전 브랜드의 상품이 아닙니다."),
+  GROUP_PRODUCT_ALREADY_EXISTS(HttpStatus.CONFLICT, "이미 기획전에 등록된 상품입니다."),
+  GROUP_PRODUCT_DELETE_ADD_CONFLICT(HttpStatus.CONFLICT, "삭제와 추가에 동시에 요청된 상품입니다."),
 
   // 5xx
+  GROUP_PRODUCT_SAVE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "기획전 상품 저장에 실패했습니다."),
 
   // ------------------------------------------------------------------------------------------------------------
 
   // Pattern (관리자)용 ---------------------------------------------------------------------------------------------
   // 4xx
-  PATTERN_NOT_FOUND(HttpStatus.NOT_FOUND, "패턴 정보를 찾을 수 없습니다."),
-  PATTERN_DETAIL_NOT_FOUND(HttpStatus.NOT_FOUND, "패턴 상세 정보를 찾을 수 없습니다.");
+  PATTERN_NOT_FOUND(HttpStatus.NOT_FOUND, "패턴 정보를 찾을 수 없습니다.");
   // ------------------------------------------------------------------------------------------------------------
 
   private final HttpStatus status;

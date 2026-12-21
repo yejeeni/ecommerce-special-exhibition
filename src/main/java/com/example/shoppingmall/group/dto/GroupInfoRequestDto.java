@@ -9,6 +9,10 @@ import org.springframework.format.annotation.DateTimeFormat;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/**
+ * 기획전 생성·수정 요청 정보를 담는 DTO.
+ * 이미지 파일은 컨트롤러에서 별도 파라미터로 전달받는다.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
