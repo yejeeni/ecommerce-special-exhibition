@@ -16,7 +16,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
- * API 전역 예외 처리 발생한 예외를 ErrorResult로 변환해서 반환
+ * API 전역 예외 처리
+ * <p>
+ * 발생한 예외를 ErrorResult로 변환해서 반환
  */
 @Slf4j
 @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -29,7 +31,7 @@ public class GlobalExceptionHandler {
   @ExceptionHandler
   public ResponseEntity<ErrorResult> businessExHandle(BusinessException e) {
     ErrorCode errorCode = e.getErrorCode();
-    ErrorResult errorResult = new ErrorResult(errorCode.name(), errorCode.getMessage());
+    ErrorResult errorResult = new ErrorResult(errorCode.name(), e.getMessage());
     return new ResponseEntity<>(errorResult, errorCode.getStatus());
   }
 
