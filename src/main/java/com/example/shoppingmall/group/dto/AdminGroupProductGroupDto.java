@@ -15,7 +15,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class GroupProductGroupDto {
+public class AdminGroupProductGroupDto {
     private Long id;
     private String brand;
     private BigDecimal discountRate;

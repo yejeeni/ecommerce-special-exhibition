@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class GroupProductProductDto {
+public class AdminGroupProductProductDto {
     private Long productId;
     private String productName;
     private Integer price;

@@ -17,7 +17,7 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class GroupInfoRequestDto {
+public class AdminGroupInfoRequestDto {
     private String brand;
     private String theme;
     private String name;

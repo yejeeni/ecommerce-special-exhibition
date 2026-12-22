@@ -3,8 +3,8 @@ package com.example.shoppingmall.group.service;
 import com.example.shoppingmall.global.common.file.FileService;
 import com.example.shoppingmall.global.exception.BusinessException;
 import com.example.shoppingmall.global.exception.ErrorCode;
-import com.example.shoppingmall.group.dto.GroupInfoRequestDto;
-import com.example.shoppingmall.group.dto.SaveProductsDto;
+import com.example.shoppingmall.group.dto.AdminGroupInfoRequestDto;
+import com.example.shoppingmall.group.dto.AdminSaveProductsDto;
 import com.example.shoppingmall.group.entity.ProductGroupInfo;
 import com.example.shoppingmall.group.entity.ProductGroupProduct;
 import com.example.shoppingmall.group.repository.ProductGroupInfoRepository;
@@ -47,7 +47,7 @@ public class AdminGroupApiServiceImpl implements AdminGroupApiService{
      * @return 저장된 기획전 ID
      */
     @Override
-    public Long saveGroup(GroupInfoRequestDto dto, MultipartFile image) {
+    public Long saveGroup(AdminGroupInfoRequestDto dto, MultipartFile image) {
 
         String storedPath = fileService.storeFile(image, subDir);
 
@@ -76,25 +76,25 @@ public class AdminGroupApiServiceImpl implements AdminGroupApiService{
      * @throws BusinessException 기획전이 존재하지 않을 경우
      */
     @Override
-    public void updateGroup(Long id, GroupInfoRequestDto dto, MultipartFile image) {
+    public void updateGroup(Long id, AdminGroupInfoRequestDto dto, MultipartFile image) {
 
         ProductGroupInfo entity = InfoRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.GROUP_NOT_FOUND));
 
-        String storedPath = entity.getImage();
-        if(!image.isEmpty()) {
-            fileService.deleteFile(storedPath);
-            storedPath = fileService.storeFile(image, subDir);
-        }
-
         entity.setBrand(dto.getBrand());
         entity.setTheme(dto.getTheme());
         entity.setName(dto.getName());
-        entity.setImage(storedPath);
         entity.setVisible(dto.getVisible());
         entity.setStartDate(dto.getStartDate());
         entity.setEndDate(dto.getEndDate());
         entity.setDiscountRate(dto.getDiscountRate());
+
+        String storedPath = entity.getImage();
+        if(image != null) {
+            fileService.deleteFile(storedPath);
+            storedPath = fileService.storeFile(image, subDir);
+            entity.setImage(storedPath);
+        }
 
         InfoRepository.saveAndFlush(entity);
     }
@@ -111,7 +111,7 @@ public class AdminGroupApiServiceImpl implements AdminGroupApiService{
      *                           저장 실패(SAVE_FAILED)에 해당하는 경우
      */
     @Override
-    public void saveProducts(Long groupId, SaveProductsDto dto) {
+    public void saveProducts(Long groupId, AdminSaveProductsDto dto) {
         if (dto == null
                 || (isEmpty(dto.getUpdated()) && isEmpty(dto.getDeleted()) && isEmpty(dto.getAdded()))) {
             return;
@@ -133,7 +133,7 @@ public class AdminGroupApiServiceImpl implements AdminGroupApiService{
         try {
             // 업데이트 -> 삭제 -> 추가
             if (!isEmpty(dto.getUpdated())) {
-                for (SaveProductsDto.GroupProduct product : dto.getUpdated()) {
+                for (AdminSaveProductsDto.GroupProduct product : dto.getUpdated()) {
                     validateGroupProduct(product);
                     validateProductInGroupBrand(product.getProductId(), group);
                     if (!updatedIdsInRequest.add(product.getProductId())) {
@@ -146,8 +146,8 @@ public class AdminGroupApiServiceImpl implements AdminGroupApiService{
 
                 Map<Long, Boolean> visibleByProductId = dto.getUpdated().stream()
                         .collect(Collectors.toMap(
-                                SaveProductsDto.GroupProduct::getProductId,
-                                SaveProductsDto.GroupProduct::getVisible,
+                                AdminSaveProductsDto.GroupProduct::getProductId,
+                                AdminSaveProductsDto.GroupProduct::getVisible,
                                 (prev, next) -> next
                         ));
 
@@ -176,7 +176,7 @@ public class AdminGroupApiServiceImpl implements AdminGroupApiService{
             }
 
             if (!isEmpty(dto.getAdded())) {
-                for (SaveProductsDto.GroupProduct product : dto.getAdded()) {
+                for (AdminSaveProductsDto.GroupProduct product : dto.getAdded()) {
                     validateGroupProduct(product);
                     ProductInfo brandProduct = validateProductInGroupBrand(product.getProductId(), group);
 
@@ -222,7 +222,7 @@ public class AdminGroupApiServiceImpl implements AdminGroupApiService{
      * @param product 검증할 상품 변경 항목
      * @throws BusinessException product가 null이거나 productId/visible이 없을 경우
      */
-    private void validateGroupProduct(SaveProductsDto.GroupProduct product) {
+    private void validateGroupProduct(AdminSaveProductsDto.GroupProduct product) {
         if (product == null || product.getProductId() == null || product.getVisible() == null) {
             throw new BusinessException(ErrorCode.GROUP_PRODUCT_REQUEST_INVALID);
         }

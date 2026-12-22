@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>기획전 목록(관리자)</title>
+    <style>
+        ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            padding: 0;
+            margin: 16px 0 0;
+        }
+
+        #addGroup {
+            display: block;
+            margin: 0 0 10px auto;
+        }
+
+        .group-table {
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: collapse;
+        }
+
+        .group-table th,
+        .group-table td {
+            padding: 8px 10px;
+            text-align: center;
+            vertical-align: middle;
+            border: 1px solid #d9d9d9;
+        }
+
+        .group-table th {
+            background: #f7f7f7;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .group-table td.groupName {
+            text-align: left;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .group-table .thumb {
+            display: block;
+            width: 56px;
+            height: 56px;
+            margin: 0 auto;
+            object-fit: cover;
+            border-radius: 4px;
+            background: #f0f0f0;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .action-buttons button {
+            width: 100%;
+            padding: 4px 6px;
+            font-size: 12px;
+            line-height: 1.2;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div align="center">
+    <h2>기획전 목록(관리자)</h2>
+    <!--  ToDo: 검색 기능, 브랜드, 테마를 통한 검색, 정렬 순서 설정 등..  -->
+    <button type='button' id="addGroup"
+        th:onclick="|location.href='@{/admin/group/form}'|">+신규 기획전</button>
+    <table class="group-table">
+        <colgroup>
+            <col style="width: 88px;">   <!-- 이미지 -->
+            <col style="width: auto;">   <!-- 기획전 이름 (가변) -->
+            <col style="width: 14%;">    <!-- 브랜드 -->
+            <col style="width: 14%;">    <!-- 테마 -->
+            <col style="width: 84px;">   <!-- 할인율 -->
+            <col style="width: 72px;">   <!-- 상태 -->
+            <col style="width: 84px;">   <!-- 전시여부 -->
+            <col style="width: 132px;">  <!-- 수정 -->
+        </colgroup>
+        <thead>
+            <tr>
+                <th>이미지</th>
+                <th>기획전 이름</th>
+                <th>브랜드</th>
+                <th>테마</th>
+                <th>할인율</th>
+                <th>상태</th>
+                <th>전시여부</th>
+                <th>수정</th>
+            </tr>
+        </thead>
+        <tbody id="listTbody">
+            <tr th:if="${#lists.isEmpty(pages.content)}" class="empty-row">
+                <td colspan="8" align="center">등록된 기획전이 없습니다.</td>
+            </tr>
+            <tr th:each="group : ${pages.content}"
+                th:attr="data-group-id=${group.id}"
+                th:with="today=${T(java.time.LocalDate).now()}">
+                <td>
+                    <img class="thumb"
+                         th:src="${#strings.isEmpty(group.image)} ? @{/group/default.jpg} : @{'/' + ${group.image}}"
+                         alt="기획전 이미지">
+                </td>
+                <td class="groupName" th:text="${group.name}" th:title="${group.name}">기획전 이름</td>
+                <td class="groupBrand" th:text="${group.brand}">브랜드</td>
+                <td class="groupTheme" th:text="${group.theme}">테마</td>
+                <td class="groupDiscountRate" th:text="${group.discountRate}+'%'">할인율</td>
+                <td class="groupStatus"
+                    th:text="${group.startDate != null and today.isBefore(group.startDate)} ? '준비'
+                : (${group.endDate != null and today.isAfter(group.endDate)} ? '종료' : '진행')">확인 중</td>
+                <td class="groupVisible" th:text="${group.visible} ? 'O' : 'X'">전시여부</td>
+                <td class="ModifyBtn">
+                    <div class="action-buttons">
+                        <button type="button" class="groupModifyBtn"
+                            th:onclick="|location.href='@{/admin/group/form(id=${group.id})}'|">기획전 수정</button>
+                        <button type="button" class="patternModifyBtn"
+                            th:onclick="|location.href='@{/admin/pattern/form(groupId=${group.id})}'|">패턴 수정</button>
+                        <button type="button" class="productModifyBtn"
+                            th:onclick="|location.href='@{/admin/group/productForm(groupId=${group.id})}'|">상품 수정</button>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <ul>
+        <li>
+            <button type="button" class="pagination" id="prevBtn" th:disabled="${pages.number}<=0">◀</button>
+        </li>
+        <th:block th:if="${pages.totalPages > 0}"
+                  th:each="i : ${#numbers.sequence(0, pages.totalPages - 1)}">
+            <li>
+                <button type="button" class="pagination" th:onclick="|movePage(${i+1})|"
+                        th:attr='data-page-number=${i+1}' th:text="${i+1}">?</button>
+            </li>
+        </th:block>
+        <li>
+            <button type="button" class="pagination" id="nextBtn" th:disabled="${pages.number}>=${pages.totalPages}-1">▶</button>
+        </li>
+    </ul>
+</div>
+</body>
+<script th:inline="javascript">
+    const pages = /*[[${pages}]]*/ null;
+    console.log(pages);
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+        const params = new URLSearchParams(window.location.search);
+        const page = Number(params.get("page")?.trim() || 1);
+        movePage(page - 1);
+    })
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+        const params = new URLSearchParams(window.location.search);
+        const page = Number(params.get("page")?.trim() || 1);
+        movePage(page + 1);
+
+    })
+
+    function movePage(page) {
+
+        const totalPages = pages.totalPages
+        if (page < 1 || page > totalPages) {
+            alert("페이지는 1~"+totalPages+"까지 입니다.")
+            return
+        }
+        const params = new URLSearchParams(window.location.search);
+        const pageSize = Number(params.get("pageSize")?.trim() || 10);
+
+        location.href = "/admin/group/list?page=" +page
+                            + "&pageSize=" + pageSize;
+    }
+
+</script>
+</html>
