@@ -3,8 +3,11 @@ package com.example.shoppingmall.group.controller;
 import com.example.shoppingmall.group.dto.GroupProductGroupDto;
 import com.example.shoppingmall.group.dto.GroupProductProductDto;
 import com.example.shoppingmall.group.dto.ProductGroupInfoDto;
+import com.example.shoppingmall.group.entity.ProductGroupInfo;
 import com.example.shoppingmall.group.service.AdminGroupService;
+import com.example.shoppingmall.product.entity.ProductInfo;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -70,16 +73,21 @@ public class AdminGroupController {
         return "admin/group/productForm";
     }
 
-    /**
-     * 기획전 상세 화면을 반환한다.
-     *
-     * @param locale 요청 로케일
-     * @param model  뷰에 전달할 모델
-     * @param id     기획전 ID
-     * @return 기획전 상세 뷰 이름
-     */
-    @GetMapping("/detail")
-    public String groupDetail(Locale locale, Model model, @RequestParam Long id) {
-        return "admin/group/detail";
+    @GetMapping("/list")
+    public String adminGroupList(Locale locale, Model model,
+                                 @RequestParam(required = false) Integer page,
+                                 @RequestParam(required = false) Integer pageSize) {
+
+        if (page == null || page <= 0) {
+            page = 1;
+        }
+        if (pageSize == null || pageSize <= 0) {
+            pageSize = 10;
+        }
+
+        Page<ProductGroupInfo> pages = groupService.selectPage(page, pageSize);
+        model.addAttribute("pages", pages);
+
+        return "admin/group/adminList";
     }
 }

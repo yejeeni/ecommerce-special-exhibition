@@ -3,6 +3,9 @@ package com.example.shoppingmall.group.service;
 
 import com.example.shoppingmall.group.dto.GroupProductProductDto;
 import com.example.shoppingmall.group.dto.ProductGroupInfoDto;
+import com.example.shoppingmall.group.entity.ProductGroupInfo;
+import com.example.shoppingmall.product.entity.ProductInfo;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 
@@ -28,4 +31,6 @@ public interface AdminGroupService {
      * @throws BusinessException 기획전이 존재하지 않을 경우
      */
     List<GroupProductProductDto> selectProducts(Long groupId);
+
+    Page<ProductGroupInfo> selectPage(int page, int pageSize);
 }
