@@ -183,8 +183,7 @@
                 request.visible === Boolean(dto.visible);
 
             if (unchanged) {
-               // location.href = `/admin/group/registerProduct?id=${id}`;
-                return;
+               location.href = `/admin/group/list?page=1&pageSize=10`;
             }
         }
 
@@ -277,7 +276,7 @@
             formData.append("image", request.image);
         }
 
-        const url = isCreateMode ? "/api/admin/group/form" : "/api/admin/group/form/" + id
+        const url = isCreateMode ? "/api/admin/group" : "/api/admin/group/" + id
         const method = isCreateMode ? "POST" : "PUT";
 
         try {
@@ -299,7 +298,13 @@
 
             const data = await res.json();
             alert("저장되었습니다.");
-            location.href="/admin/group/detail?id=" + data.data; // 패턴 등록 + 상품 등록으로 이동
+            if(isCreateMode) {
+                location.href="/admin/pattern/form?groupId=" + data.data; // 신규 생성이면 패턴 등록으로 이동
+            }
+            else {
+                location.href="/admin/group/list?page=1&pageSize=10"; // 수정이면 list로 이동
+            }
+
         } catch (e) {
             console.error(e);
             alert("요청 중 오류가 발생했습니다.");

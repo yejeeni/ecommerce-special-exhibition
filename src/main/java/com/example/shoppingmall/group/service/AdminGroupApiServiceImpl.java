@@ -81,20 +81,20 @@ public class AdminGroupApiServiceImpl implements AdminGroupApiService{
         ProductGroupInfo entity = InfoRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.GROUP_NOT_FOUND));
 
-        String storedPath = entity.getImage();
-        if(!image.isEmpty()) {
-            fileService.deleteFile(storedPath);
-            storedPath = fileService.storeFile(image, subDir);
-        }
-
         entity.setBrand(dto.getBrand());
         entity.setTheme(dto.getTheme());
         entity.setName(dto.getName());
-        entity.setImage(storedPath);
         entity.setVisible(dto.getVisible());
         entity.setStartDate(dto.getStartDate());
         entity.setEndDate(dto.getEndDate());
         entity.setDiscountRate(dto.getDiscountRate());
+
+        String storedPath = entity.getImage();
+        if(image != null) {
+            fileService.deleteFile(storedPath);
+            storedPath = fileService.storeFile(image, subDir);
+            entity.setImage(storedPath);
+        }
 
         InfoRepository.saveAndFlush(entity);
     }
