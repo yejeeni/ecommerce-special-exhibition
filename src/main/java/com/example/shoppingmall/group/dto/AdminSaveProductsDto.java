@@ -12,7 +12,7 @@ import java.util.List;
  */
 @Getter
 @NoArgsConstructor
-public class SaveProductsDto {
+public class AdminSaveProductsDto {
     private List<GroupProduct> added;
     private List<GroupProduct> updated;
     private List<Long> deleted;

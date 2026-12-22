@@ -1,8 +1,10 @@
 package com.example.shoppingmall.group.service;
 
 
-import com.example.shoppingmall.group.dto.GroupProductProductDto;
-import com.example.shoppingmall.group.dto.ProductGroupInfoDto;
+import com.example.shoppingmall.group.dto.AdminGroupProductProductDto;
+import com.example.shoppingmall.group.dto.AdminProductGroupInfoDto;
+import com.example.shoppingmall.group.entity.ProductGroupInfo;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 
@@ -18,7 +20,7 @@ public interface AdminGroupService {
      * @return 기획전 정보 DTO
      * @throws BusinessException 기획전이 존재하지 않을 경우
      */
-    ProductGroupInfoDto selectGroup(Long id);
+    AdminProductGroupInfoDto selectGroup(Long id);
 
     /**
      * 기획전 브랜드에 속한 상품 목록과 기획전 매핑 정보를 조회한다.
@@ -27,5 +29,7 @@ public interface AdminGroupService {
      * @return 상품 DTO 목록. 매핑된 상품은 visible 값이 true/false이고, 미매핑 상품은 null이다.
      * @throws BusinessException 기획전이 존재하지 않을 경우
      */
-    List<GroupProductProductDto> selectProducts(Long groupId);
+    List<AdminGroupProductProductDto> selectProducts(Long groupId);
+
+    Page<ProductGroupInfo> selectPage(int page, int pageSize);
 }

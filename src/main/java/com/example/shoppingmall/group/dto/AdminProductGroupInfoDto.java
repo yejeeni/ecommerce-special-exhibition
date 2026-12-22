@@ -14,7 +14,7 @@ import java.time.LocalDate;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ProductGroupInfoDto {
+public class AdminProductGroupInfoDto {
     private Long id;
     private String brand;
     private String theme;
