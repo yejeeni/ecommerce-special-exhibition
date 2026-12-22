@@ -18,7 +18,8 @@
 
 ## 실행 방법
 
-1. **DB 테이블 생성**: Oracle에서 `db/ddl/` 의 SQL 파일을 번호 순서대로 실행합니다.
+1. **DB 테이블 생성**: 따로 실행하지 않습니다. 앱을 실행하면 Flyway가 `src/main/resources/db/migration/` 의 SQL 파일 중 아직 적용되지 않은 파일을 번호 순서대로 자동 실행합니다.
+   더미 데이터가 필요하면 `db/seed/` 의 SQL 파일은 직접 실행합니다.
 
 2. **로컬 설정 파일 생성**: `src/main/resources/application-local.yaml` 을 만들고 본인 DB 정보를 입력합니다.
    이 파일은 `.gitignore` 에 포함되어 있어 각자 만들어야 합니다.
@@ -31,7 +32,7 @@
        password: 본인비밀번호
      jpa:
        hibernate:
-         ddl-auto: validate   # 테이블은 db/ddl SQL로 관리
+         ddl-auto: validate   # 테이블은 Flyway(db/migration SQL)로 관리
        show-sql: true
    ```
 
@@ -73,6 +74,6 @@ com.example.shoppingmall
 
 - 브랜치: `main` ← `develop` ← `feature/*`
 - 커밋: `feat: 기획전 목록 조회 추가 (#5)`
-- DB 변경 시 기존 SQL을 고치지 않고 `db/ddl/` 에 새 파일을 추가합니다.
+- DB 변경 시 기존 SQL을 고치지 않고 `src/main/resources/db/migration/` 에 새 파일을 추가합니다.
 
 자세한 내용은 [컨벤션 문서](docs/convention.md)를 참고하세요.
