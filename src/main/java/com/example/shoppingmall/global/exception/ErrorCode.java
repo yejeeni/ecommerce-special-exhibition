@@ -50,7 +50,10 @@ public enum ErrorCode {
 
   // Pattern (관리자)용 ---------------------------------------------------------------------------------------------
   // 4xx
-  PATTERN_NOT_FOUND(HttpStatus.NOT_FOUND, "패턴 정보를 찾을 수 없습니다.");
+  PATTERN_NOT_FOUND(HttpStatus.NOT_FOUND, "패턴 정보를 찾을 수 없습니다."),
+  PATTERN_DETAIL_NOT_FOUND(HttpStatus.NOT_FOUND, "패턴 상세 정보를 찾을 수 없습니다."),
+  PATTERN_DETAIL_MIN_COUNT_NOT_MET(HttpStatus.BAD_REQUEST, "패턴 타입별 전시 상세 개수가 맞지 않습니다. (2단이미지 2개, 4단이미지 4개, 텍스트/동영상 1개)"),
+  PATTERN_DETAIL_MOVIE_URL_INVALID(HttpStatus.BAD_REQUEST, "동영상은 유튜브 퍼가기 태그로 추가해주세요. (예: <iframe src=\"https://www.youtube.com/embed/...\"></iframe>)");
   // ------------------------------------------------------------------------------------------------------------
 
   private final HttpStatus status;

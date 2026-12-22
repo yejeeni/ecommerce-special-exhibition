@@ -2,7 +2,6 @@ package com.example.shoppingmall.pattern.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -16,20 +15,35 @@ import com.example.shoppingmall.pattern.entity.ProductPatternInfo;
 import com.example.shoppingmall.pattern.repository.ProductPatternDetailRepository;
 import com.example.shoppingmall.pattern.repository.ProductPatternInfoRepository;
 import jakarta.persistence.EntityManager;
+import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 상단 패턴 저장(savePatterns) 통합 테스트
- * <p>
- * 로컬 Oracle DB에 실제로 쿼리를 보내고, 테스트가 끝나면 롤백
  */
 @SpringBootTest
 @Transactional
 class PatternServiceTest {
+
+  @TempDir
+  static Path uploadDir; // 테스트용 임시 업로드 폴더
+
+  /**
+   * 스프링 컨텍스트가 뜰 때 file.upload-dir을 임시 폴더 경로로 덮어쓰게 함<p> FileService가 이 경로에 파일 저장
+   */
+  @DynamicPropertySource // 실행 시점에 동적으로 프로퍼티를 주입
+  static void uploadDirProperties(DynamicPropertyRegistry registry) {
+    registry.add("file.upload-dir", () -> uploadDir.toString());
+  }
 
   @Autowired
   PatternService patternService;
@@ -48,7 +62,7 @@ class PatternServiceTest {
     ProductGroupInfo group = createGroup();
 
     SavePatternRequest request = new SavePatternRequest();
-    request.getCreated().add(patternCreate("img1", 1, true));
+    request.getCreated().add(patternCreate("img1", 1, false)); // 상세 없이 등록하므로 미전시 (전시 패턴은 상세 개수 검사 대상)
 
     //When
     patternService.savePatterns(group.getId(), request);
@@ -59,7 +73,7 @@ class PatternServiceTest {
     assertEquals(1, patterns.size(), "기획전에 패턴이 1개 등록되어야 한다.");
     assertEquals("img1", patterns.get(0).getType());
     assertEquals(1, patterns.get(0).getSortOrder());
-    assertTrue(patterns.get(0).getVisible());
+    assertFalse(patterns.get(0).getVisible());
   }
 
   @Test
@@ -68,8 +82,8 @@ class PatternServiceTest {
     ProductGroupInfo group = createGroup();
 
     SavePatternRequest.Create create = patternCreate("img1", 1, true);
-    create.getDetails().add(detailCreate(null, "img", "a.jpg", null, null));
-    create.getDetails().add(detailCreate(null, "img", "b.jpg", null, null));
+    create.getDetails().add(detailCreate(null, "img", imageFile("a.jpg"), null, null));
+    create.getDetails().add(detailCreate(null, "img", imageFile("b.jpg"), null, null));
 
     SavePatternRequest request = new SavePatternRequest();
     request.getCreated().add(create);
@@ -130,7 +144,7 @@ class PatternServiceTest {
   public void 상세_수정() throws Exception {
     //Given
     ProductGroupInfo group = createGroup();
-    ProductPatternInfo pattern = createPattern(group, "img1", 1);
+    ProductPatternInfo pattern = createPattern(group, "img1", 1, false); // 상세 수정만 확인하므로 개수 검사 안 받는 미전시 패턴
     ProductPatternDetail detail = createDetail(pattern, "img", "old.jpg");
 
     SavePatternRequest.DetailUpdate detailUpdate = new SavePatternRequest.DetailUpdate();
@@ -149,7 +163,7 @@ class PatternServiceTest {
     //Then
     ProductPatternDetail findDetail = productPatternDetailRepository.findById(detail.getId()).get();
     assertEquals("text", findDetail.getType(), "상세타입이 바뀌어야 한다.");
-    assertNull(findDetail.getImage(), "이미지가 비워져야 한다.");
+    assertEquals("old.jpg", findDetail.getImage(), "새 이미지를 보내지 않으면 기존 이미지가 유지되어야 한다.");
     assertEquals("새 설명", findDetail.getDescription(), "설명이 바뀌어야 한다.");
     assertFalse(findDetail.getVisible(), "상세 전시여부가 false로 바뀌어야 한다.");
   }
@@ -158,7 +172,7 @@ class PatternServiceTest {
   public void 상세_삭제() throws Exception {
     //Given
     ProductGroupInfo group = createGroup();
-    ProductPatternInfo pattern = createPattern(group, "img1", 1);
+    ProductPatternInfo pattern = createPattern(group, "img1", 1, false); // 상세 삭제만 확인하므로 개수 검사 안 받는 미전시 패턴
     ProductPatternDetail detail1 = createDetail(pattern, "img", "a.jpg");
     ProductPatternDetail detail2 = createDetail(pattern, "img", "b.jpg");
 
@@ -271,11 +285,15 @@ class PatternServiceTest {
   }
 
   private ProductPatternInfo createPattern(ProductGroupInfo group, String type, int sortOrder) {
+    return createPattern(group, type, sortOrder, true);
+  }
+
+  private ProductPatternInfo createPattern(ProductGroupInfo group, String type, int sortOrder, boolean visible) {
     ProductPatternInfo pattern = ProductPatternInfo.builder()
         .productGroupInfo(group)
         .type(type)
         .sortOrder(sortOrder)
-        .visible(true)
+        .visible(visible)
         .build();
     return productPatternInfoRepository.save(pattern);
   }
@@ -298,7 +316,8 @@ class PatternServiceTest {
     return create;
   }
 
-  private SavePatternRequest.DetailCreate detailCreate(Long patternInfoId, String type, String image, String description, String movie) {
+  private SavePatternRequest.DetailCreate detailCreate(Long patternInfoId, String type, MultipartFile image, String description,
+      String movie) {
     SavePatternRequest.DetailCreate detailCreate = new SavePatternRequest.DetailCreate();
     detailCreate.setPatternInfoId(patternInfoId);
     detailCreate.setType(type);
@@ -307,6 +326,10 @@ class PatternServiceTest {
     detailCreate.setMovie(movie);
     detailCreate.setVisible(true);
     return detailCreate;
+  }
+
+  private MultipartFile imageFile(String filename) {
+    return new MockMultipartFile("image", filename, "image/jpeg", "test".getBytes());
   }
 
   /**

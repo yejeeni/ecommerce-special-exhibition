@@ -40,7 +40,7 @@ public class ProductPatternDetail {
   @Column(name = "PTDETAILDESC", length = 4000)
   private String description;
 
-  @Column(name = "PTDETAILMV")
+  @Column(name = "PTDETAILMV", length = 1000)
   private String movie; // 유튜브 퍼가기 태그
 
   @ManyToOne(fetch = LAZY)

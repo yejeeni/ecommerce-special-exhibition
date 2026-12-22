@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 상단 패턴 저장 요청
@@ -77,7 +78,7 @@ public class SavePatternRequest {
     @NotBlank(message = "패턴 상세 타입을 선택해주세요.")
     private String type;
 
-    private String image;
+    private MultipartFile image;
     private String description;
     private String movie;
 
@@ -98,9 +99,9 @@ public class SavePatternRequest {
     @NotBlank(message = "패턴 상세 타입을 선택해주세요.")
     private String type;
 
-    private String image;
+    private MultipartFile image;
     private String description;
-    private String movie;
+    private String movie; // 유튜브 퍼가기 태그 (<iframe src="https://www.youtube.com/embed/영상ID" ...>)
 
     @NotNull(message = "패턴 상세 전시여부가 없습니다.")
     private Boolean visible;

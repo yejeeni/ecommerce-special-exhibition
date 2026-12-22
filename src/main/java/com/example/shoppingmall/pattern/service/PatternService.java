@@ -1,5 +1,6 @@
 package com.example.shoppingmall.pattern.service;
 
+import com.example.shoppingmall.global.common.file.FileService;
 import com.example.shoppingmall.global.exception.BusinessException;
 import com.example.shoppingmall.global.exception.ErrorCode;
 import com.example.shoppingmall.group.entity.ProductGroupInfo;
@@ -7,6 +8,7 @@ import com.example.shoppingmall.group.repository.ProductGroupInfoRepository;
 import com.example.shoppingmall.pattern.dto.PatternDetailDto;
 import com.example.shoppingmall.pattern.dto.PatternInfoDto;
 import com.example.shoppingmall.pattern.dto.SavePatternRequest;
+import com.example.shoppingmall.pattern.entity.PatternType;
 import com.example.shoppingmall.pattern.entity.ProductPatternDetail;
 import com.example.shoppingmall.pattern.entity.ProductPatternInfo;
 import com.example.shoppingmall.pattern.repository.ProductPatternDetailRepository;
@@ -15,6 +17,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 상단 상품 패턴 관련 서비스
@@ -24,9 +27,17 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class PatternService {
 
+
   private final ProductGroupInfoRepository productGroupInfoRepository;
   private final ProductPatternInfoRepository productPatternInfoRepository;
   private final ProductPatternDetailRepository productPatternDetailRepository;
+  private final FileService fileService;
+
+  // 파일 이미지 저장 폴더명
+  private static final String SUB_DIR = "patternDetail";
+  // 유튜브 퍼가기 태그 형식: <iframe ... src="https://www.youtube.com/embed/영상ID?기타쿼리" ...></iframe>
+  private static final String YOUTUBE_EMBED_TAG_REGEXP =
+      "^\\s*<iframe\\s[^>]*src=\"https://www\\.youtube(?:-nocookie)?\\.com/embed/[\\w-]+(?:\\?[^\"]*)?\"[^>]*>\\s*</iframe>\\s*$";
 
   /**
    * 상단 패턴 저장 화면에서 추가한 패턴은 등록
@@ -74,7 +85,19 @@ public class PatternService {
     for (SavePatternRequest.DetailUpdate detailUpdate : request.getUpdatedDetails()) {
       ProductPatternDetail detail = productPatternDetailRepository.findById(detailUpdate.getId())
           .orElseThrow(() -> new BusinessException(ErrorCode.PATTERN_DETAIL_NOT_FOUND));
-      detail.change(detailUpdate.getType(), detailUpdate.getImage(), detailUpdate.getDescription(), detailUpdate.getMovie(),
+      validateMovieTag(detail.getProductPatternInfo(), detailUpdate.getMovie()); // 잘못된 값이면 파일 저장 전에 중단
+
+      String imagePath = detail.getImage();
+      MultipartFile newImage = detailUpdate.getImage();
+      if (newImage != null && !newImage.isEmpty()) { // 수정 작업에서 이미지가 생김
+        if (imagePath != null) {
+          fileService.deleteFile(imagePath); // 기존 이미지 파일 삭제
+        }
+        imagePath = fileService.storeFile(newImage, SUB_DIR); // 새 이미지 저장
+      }
+
+      detail.change(detailUpdate.getType(), imagePath, detailUpdate.getDescription(),
+          detailUpdate.getMovie(),
           detailUpdate.getVisible());
     }
 
@@ -93,6 +116,39 @@ public class PatternService {
       // 상세가 패턴을 FK로 참조해서 상세 먼저 삭제 후 패턴 삭제
       productPatternDetailRepository.deleteAll(productPatternDetailRepository.findByProductPatternInfoId(id));
       productPatternInfoRepository.delete(patternInfo);
+    }
+
+    // 8. 전시 패턴의 활성화된 상세 개수 검사
+    validDetailCount(groupId);
+  }
+
+  /**
+   * 전시여부가 활성화된 패턴은 타입별로 정해진 개수만큼 상세가 전시되어야 함
+   * <p>
+   * 개수에 맞는지 검사
+   */
+  private void validDetailCount(Long groupId) {
+    List<ProductPatternInfo> patternInfos = productPatternInfoRepository.findByProductGroupInfoIdOrderBySortOrderAsc(groupId);
+    for (ProductPatternInfo patternInfo : patternInfos) {
+      if (!patternInfo.getVisible()) {
+        continue; // 미전시 패턴은 패스
+      }
+
+      List<ProductPatternDetail> details = productPatternDetailRepository.findByProductPatternInfoId(patternInfo.getId());
+      long visibleDetailCount = 0; // 활성화된 디테일 수
+      for (ProductPatternDetail detail : details) {
+        if (detail.getVisible()) {
+          visibleDetailCount++;
+        }
+      }
+
+      PatternType patternType = PatternType.fromCode(patternInfo.getType());
+      int requiredCount = PatternType.fromCode(patternInfo.getType()).getCount();
+      if (visibleDetailCount != requiredCount) {
+        throw new BusinessException(ErrorCode.PATTERN_DETAIL_MIN_COUNT_NOT_MET,
+            String.format("패턴순서 %d번(%s)은 전시된 상세가 %d개여야 합니다. (현재 %d개)",
+                patternInfo.getSortOrder(), patternType.getLabel(), requiredCount, visibleDetailCount));
+      }
     }
   }
 
@@ -117,26 +173,43 @@ public class PatternService {
         .toList();
   }
 
-//  /**
-//   * 패턴 상세 목록 조회
-//   */
-//  public List<ProductPatternDetail> findPatternDetail(Long infoId) {
-//    return productPatternDetailRepository.findByProductPatternInfoId(infoId);
-//  }
-
   /**
    * 패턴 상세 단건 등록
    */
   private void saveDetail(ProductPatternInfo patternInfo, SavePatternRequest.DetailCreate detailCreate) {
+    // 동영상 퍼가기 태그 검증
+    validateMovieTag(patternInfo, detailCreate.getMovie());
+
+    // 이미지 파일이 있으면 저장
+    MultipartFile image = detailCreate.getImage();
+    String imagePath = null;
+    if (image != null && !image.isEmpty()) {
+      imagePath = fileService.storeFile(image, SUB_DIR);
+    }
+
     ProductPatternDetail detail = ProductPatternDetail.builder()
         .productPatternInfo(patternInfo)
         .type(detailCreate.getType())
-        .image(detailCreate.getImage())
+        .image(imagePath)
         .description(detailCreate.getDescription())
         .movie(detailCreate.getMovie())
         .visible(detailCreate.getVisible())
         .build();
 
     productPatternDetailRepository.save(detail);
+  }
+
+  /**
+   * 동영상 값이 유튜브 퍼가기 태그 형식인지 검사
+   * <p>
+   * 어떤 패턴인지 알 수 있게 메시지에 패턴순서를 넣음
+   */
+  private void validateMovieTag(ProductPatternInfo patternInfo, String movie) {
+    if (movie == null || movie.isEmpty() || movie.matches(YOUTUBE_EMBED_TAG_REGEXP)) {
+      return;
+    }
+    throw new BusinessException(ErrorCode.PATTERN_DETAIL_MOVIE_URL_INVALID,
+        String.format("패턴순서 %d번의 동영상은 유튜브 퍼가기 태그로 입력해주세요. (예: <iframe src=\"https://www.youtube.com/embed/...\"></iframe>)",
+            patternInfo.getSortOrder()));
   }
 }
