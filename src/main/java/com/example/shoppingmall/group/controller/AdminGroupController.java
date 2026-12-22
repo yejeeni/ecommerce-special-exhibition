@@ -1,11 +1,10 @@
 package com.example.shoppingmall.group.controller;
 
-import com.example.shoppingmall.group.dto.GroupProductGroupDto;
-import com.example.shoppingmall.group.dto.GroupProductProductDto;
-import com.example.shoppingmall.group.dto.ProductGroupInfoDto;
+import com.example.shoppingmall.group.dto.AdminGroupProductGroupDto;
+import com.example.shoppingmall.group.dto.AdminGroupProductProductDto;
+import com.example.shoppingmall.group.dto.AdminProductGroupInfoDto;
 import com.example.shoppingmall.group.entity.ProductGroupInfo;
 import com.example.shoppingmall.group.service.AdminGroupService;
-import com.example.shoppingmall.product.entity.ProductInfo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
@@ -40,7 +39,7 @@ public class AdminGroupController {
     public String groupForm(Locale locale, Model model, @RequestParam(value = "id", required = false) Long id) {
         // id값을 입력받았으면 기존 값 들고오기
         if (id != null) {
-            ProductGroupInfoDto dto = groupService.selectGroup(id);
+            AdminProductGroupInfoDto dto = groupService.selectGroup(id);
             model.addAttribute("dto", dto);
         }
         return "admin/group/form";
@@ -58,14 +57,14 @@ public class AdminGroupController {
     @GetMapping("/productForm")
     public String groupProduct(Locale locale, Model model, @RequestParam Long groupId) {
 
-        ProductGroupInfoDto groupInfo = groupService.selectGroup(groupId);
-        GroupProductGroupDto group = GroupProductGroupDto.builder()
+        AdminProductGroupInfoDto groupInfo = groupService.selectGroup(groupId);
+        AdminGroupProductGroupDto group = AdminGroupProductGroupDto.builder()
                 .id(groupInfo.getId())
                 .brand(groupInfo.getBrand())
                 .discountRate(groupInfo.getDiscountRate())
                 .build();
 
-        List<GroupProductProductDto> products = groupService.selectProducts(groupId);
+        List<AdminGroupProductProductDto> products = groupService.selectProducts(groupId);
 
         model.addAttribute("group", group);
         model.addAttribute("products", products);

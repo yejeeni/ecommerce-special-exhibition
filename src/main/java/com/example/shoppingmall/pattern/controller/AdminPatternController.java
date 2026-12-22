@@ -1,6 +1,6 @@
 package com.example.shoppingmall.pattern.controller;
 
-import com.example.shoppingmall.group.dto.ProductGroupInfoDto;
+import com.example.shoppingmall.group.dto.AdminProductGroupInfoDto;
 import com.example.shoppingmall.group.service.AdminGroupService;
 import com.example.shoppingmall.pattern.dto.PatternDetailDto;
 import com.example.shoppingmall.pattern.dto.PatternInfoDto;
@@ -34,7 +34,7 @@ public class AdminPatternController {
    */
   @GetMapping("/{groupId}/patterns/edit")
   public String patternForm(@PathVariable Long groupId, Model model) {
-    ProductGroupInfoDto group = adminGroupService.selectGroup(groupId);
+    AdminProductGroupInfoDto group = adminGroupService.selectGroup(groupId);
     model.addAttribute("group", group);
 
     // 상단 패턴 목록

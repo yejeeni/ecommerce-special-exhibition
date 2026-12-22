@@ -1,8 +1,8 @@
 package com.example.shoppingmall.group.controller;
 
 import com.example.shoppingmall.global.common.Result;
-import com.example.shoppingmall.group.dto.GroupInfoRequestDto;
-import com.example.shoppingmall.group.dto.SaveProductsDto;
+import com.example.shoppingmall.group.dto.AdminGroupInfoRequestDto;
+import com.example.shoppingmall.group.dto.AdminSaveProductsDto;
 import com.example.shoppingmall.group.service.AdminGroupApiService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -29,7 +29,7 @@ public class AdminGroupApiController {
      */
     @PostMapping
     public ResponseEntity<Result<Long>> saveGroup(
-        @ModelAttribute GroupInfoRequestDto dto,
+        @ModelAttribute AdminGroupInfoRequestDto dto,
         @RequestParam(value = "image", required = false) MultipartFile image
     ) {
         Long id = groupService.saveGroup(dto, image);
@@ -47,7 +47,7 @@ public class AdminGroupApiController {
     @PutMapping("/{id}")
     public ResponseEntity<Result<Long>> modifyGroup(
             @PathVariable("id") Long id,
-            @ModelAttribute GroupInfoRequestDto dto,
+            @ModelAttribute AdminGroupInfoRequestDto dto,
             @RequestParam(value = "image", required = false) MultipartFile image
     ) {
         groupService.updateGroup(id, dto, image);
@@ -64,7 +64,7 @@ public class AdminGroupApiController {
     @PutMapping("/{groupId}/products")
     public ResponseEntity<Result<Void>> saveProducts(
             @PathVariable Long groupId,
-            @RequestBody SaveProductsDto dto
+            @RequestBody AdminSaveProductsDto dto
     ) {
         groupService.saveProducts(groupId, dto);
         return ResponseEntity.ok(new Result<>(null));
