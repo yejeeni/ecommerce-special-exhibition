@@ -11,7 +11,7 @@ close #
 <!-- 해당하는 항목에 체크해주세요 -->
 - [ ] 기능 추가
 - [ ] 버그 수정
-- [ ] DB 변경 (`db/ddl/`에 새 SQL 파일 추가)
+- [ ] DB 변경 (`src/main/resources/db/migration/`에 새 SQL 파일 추가)
 - [ ] 설정 변경 (`pom.xml`, `application.yaml` 등)
 - [ ] 리팩터링 / 문서
 

@@ -1,30 +1,30 @@
 package com.example.shoppingmall.pattern.controller;
 
-import com.example.shoppingmall.pattern.dto.SavePatternInfoRequest;
-import com.example.shoppingmall.pattern.service.PatternService;
+import com.example.shoppingmall.pattern.dto.SavePatternRequest;
+import com.example.shoppingmall.pattern.service.AdminPatternService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 관리자 기획전 API 컨트롤러
+ * 관리자 기획전 패턴 API 컨트롤러
  */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/admin/pattern")
+@RequestMapping("/api/admin/group")
 public class AdminPatternApiController {
 
-  private final PatternService patternService;
+  private final AdminPatternService adminPatternService;
 
   /**
    * 기획전 상단 패턴 저장 (추가한 패턴 등록, 전시여부 수정, 삭제한 패턴 삭제)
    */
-  @PostMapping
-  public void savePatterns(@RequestParam Long groupId, @RequestBody @Valid SavePatternInfoRequest request) {
-    patternService.savePatterns(groupId, request);
+  @PostMapping("/{groupId}/patterns")
+  public void savePatterns(@PathVariable Long groupId, @ModelAttribute @Valid SavePatternRequest request) {
+    adminPatternService.savePatterns(groupId, request);
   }
 }

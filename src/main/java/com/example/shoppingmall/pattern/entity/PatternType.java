@@ -12,13 +12,14 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public enum PatternType {
-  IMG1("img1", "2단이미지"),
-  IMG2("img2", "4단이미지"),
-  TEXT("text", "텍스트"),
-  MOVIE("movie", "동영상");
+  IMG1("img1", "2단이미지", 2),
+  IMG2("img2", "4단이미지", 4),
+  TEXT("text", "텍스트", 1),
+  MOVIE("movie", "동영상", 1);
 
   private final String code; // DB에 저장되는 값
   private final String label; // 화면에 보여줄 이름
+  private final int count; // 전시해야 하는 상세 개수
 
   /**
    * DB 값(code)으로 패턴 타입 찾기

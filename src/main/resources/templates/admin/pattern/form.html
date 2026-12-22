@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
 <head>
   <meta charset="UTF-8">
   <title>패턴 등록</title>
@@ -20,7 +21,8 @@
         border-spacing: 2px;
     }
 
-    th, td {
+    th,
+    td {
         border: 1px solid #000;
         padding: 1px 2px;
         white-space: nowrap;
@@ -69,6 +71,7 @@
     }
   </style>
 </head>
+
 <body>
 <h2>패턴 등록</h2>
 <div class="container">
@@ -84,7 +87,8 @@
         <th>패턴타입</th>
         <td>
           <select id="patternType">
-            <option th:each="t : ${patternTypes}" th:value="${t.code}" th:text="${t.label}">2단이미지</option>
+            <option th:each="t : ${patternTypes}" th:value="${t.code}" th:text="${t.label}">2단이미지
+            </option>
           </select>
         </td>
       </tr>
@@ -116,11 +120,8 @@
         </tr>
         </thead>
         <tbody>
-        <tr class="pattern-row" th:each="p : ${patternInfos}"
-            th:data-pattern-id="${p.id}"
-            th:data-pattern-key="${p.id}"
-            th:data-type="${p.type}"
-            th:data-sort-order="${p.sortOrder}"
+        <tr class="pattern-row" th:each="p : ${patternInfos}" th:data-pattern-id="${p.id}"
+            th:data-pattern-key="${p.id}" th:data-type="${p.type}" th:data-sort-order="${p.sortOrder}"
             th:data-visible="${p.visible}">
           <td><input type="checkbox" class="pattern-info-check"></td>
           <td th:text="${group.name}">테스트기획전</td>
@@ -135,39 +136,62 @@
     <!-- 패턴 상세 목록 -->
     <div class="right-area">
       <div class="button-area">
-        <button type="button">추가</button>
+        <button type="button" id="addPatternDetailBtn">추가</button>
         |
-        <button type="button">삭제</button>
+        <button type="button" id="deletePatternDetailBtn">삭제</button>
       </div>
       <table class="right-table">
         <thead>
         <tr>
           <th></th>
           <th>패턴상세타입</th>
-          <th>패턴상세이미지</th>
-          <th>패턴상세텍스트</th>
-          <th>패턴상세동영상</th>
+          <th>패턴상세내용</th>
           <th>패턴전시여부</th>
         </tr>
         </thead>
         <tbody>
-        <!-- 패턴 행을 클릭하면 JS가 패턴타입에 맞는 줄 수만큼 상세 행을 만들어 넣음 -->
+        <!-- 저장된 상세: 패턴 행의 data-pattern-key(패턴 id)와 같은 키로 연결, 패턴을 클릭하면 보임 -->
+        <!-- 상세가 없는 패턴을 클릭하면 빈 상세 행 1줄을 만들어 넣음 -->
+        <tr class="pattern-detail-row" th:each="d : ${patternDetails}" th:data-detail-id="${d.id}"
+            th:data-pattern-key="${d.patternInfoId}" style="display: none">
+          <td><input type="checkbox" class="pattern-detail-check"></td>
+          <!-- 상세타입은 변경 불가, 값만 표시 -->
+          <td class="detail-type" th:data-type="${d.type}"></td>
+          <!-- 패턴상세내용: 이미지/텍스트/동영상 입력을 한 칸에 두고, 상세타입에 맞는 것 하나만 보임 -->
+          <td class="center">
+            <div class="detail-image-field">
+              <!-- 저장된 이미지가 있으면 미리보기-->
+              현재 이미지
+              <img class="detail-image-preview"
+                   th:if="${d.image != null}"
+                   th:src="@{'/' + ${d.image}}" width="60">
+              </br>변경 이미지
+              <input type="file" class="detail-image">
+            </div>
+            <input type="text" class="detail-desc" th:value="${d.description}" placeholder="패턴텍스트입력">
+            <!-- 동영상: 퍼가기 태그 입력 및 미리보기-->
+            <div class="detail-movie-field">
+              <input type="text" class="detail-movie" th:value="${d.movie}" placeholder="유튜브 퍼가기 태그">
+              <div class="detail-movie-preview"></div>
+            </div>
+          </td>
+          <td><input type="checkbox" class="detail-visible" th:checked="${d.visible}"></td>
+        </tr>
         </tbody>
       </table>
       <!-- 패턴 상세 행 틀 -->
       <template id="detailRowTemplate">
         <tr class="pattern-detail-row">
           <td><input type="checkbox" class="pattern-detail-check"></td>
-          <td>
-            <select class="detail-type">
-              <option value="img">이미지</option>
-              <option value="text">텍스트</option>
-              <option value="movie">동영상</option>
-            </select>
+          <td class="detail-type"></td>
+          <td class="center">
+            <div class="detail-image-field"><input type="file" class="detail-image"></div>
+            <input type="text" class="detail-desc" placeholder="패턴텍스트입력">
+            <div class="detail-movie-field">
+              <input type="text" class="detail-movie" placeholder="유튜브 퍼가기 태그">
+              <div class="detail-movie-preview"></div>
+            </div>
           </td>
-          <td><input type="file" class="detail-image"></td>
-          <td class="center"><input type="text" class="detail-desc" placeholder="패턴텍스트입력"></td>
-          <td class="center"><input type="text" class="detail-movie" placeholder="패턴동영상url"></td>
           <td><input type="checkbox" class="detail-visible" checked></td>
         </tr>
       </template>
@@ -206,12 +230,12 @@
       row.dataset.sortOrder = sortOrder; // 중복 체크, 저장할 때 사용
 
       row.innerHTML = `
-          <td><input type="checkbox" class="pattern-info-check"></td>
-          <td>${GROUP_NAME}</td>
-          <td>${typeSelect.options[typeSelect.selectedIndex].text}</td>
-          <td>${sortOrder}</td>
-          <td><input type="checkbox" ${visible ? 'checked' : ''}></td>
-      `;
+    <td><input type="checkbox" class="pattern-info-check"></td>
+    <td>${GROUP_NAME}</td>
+    <td>${typeSelect.options[typeSelect.selectedIndex].text}</td>
+    <td>${sortOrder}</td>
+    <td><input type="checkbox" ${visible ? 'checked' : ''}></td>
+`;
 
       document.querySelector('.left-table tbody').appendChild(row);
   });
@@ -233,7 +257,7 @@
       checkedRows.forEach(row => {
           // 화면에서 DB에 있는 기존 패턴을 삭제하려 한다면 id를 저장해놓기
           if (row.dataset.patternId) {
-            deletedPatternIds.push(Number(row.dataset.patternId));
+              deletedPatternIds.push(Number(row.dataset.patternId));
           }
 
           // 해당 패턴의 상세 행도 같이 제거 (새로 추가한 패턴은 임시 키로 연결되어 있음)
@@ -242,14 +266,18 @@
       });
   });
 
-  // 패턴타입별 상세 줄 수
-  const DETAIL_ROW_COUNT = { img1: 2, img2: 4, text: 1, movie: 1 };
   // 패턴타입별 상세타입 기본값
   const DEFAULT_DETAIL_TYPE = { img1: 'img', img2: 'img', text: 'text', movie: 'movie' };
 
+  // 상세타입 코드별 화면 표시 이름
+  const DETAIL_TYPE_LABEL = { img: '이미지', text: '텍스트', movie: '동영상' };
+
   const detailTbody = document.querySelector('.right-table tbody');
   const detailRowTemplate = document.getElementById('detailRowTemplate');
+
   const deletedPatternIds = []; // 화면에서 삭제한 기존 패턴 id 모음
+  const deletedDetailIds = []; // 화면에서 삭제한 기존 상세 id 모음
+
   let newPatternSeq = 0; // 새 패턴 임시 키 번호 (new-1, new-2 ...)
 
   // 해당 패턴의 상세 행 목록
@@ -257,33 +285,115 @@
       return detailTbody.querySelectorAll('.pattern-detail-row[data-pattern-key="' + patternKey + '"]');
   }
 
-  // 패턴타입에 맞는 줄 수만큼 빈 상세 행 만들기
-  function createDetailRows(patternRow) {
-      const type = patternRow.dataset.type;
-      const count = DETAIL_ROW_COUNT[type] || 1;
-
-      for (let i = 0; i < count; i++) {
-          const detailRow = detailRowTemplate.content.firstElementChild.cloneNode(true);
-          detailRow.dataset.patternKey = patternRow.dataset.patternKey;
-          detailRow.querySelector('.detail-type').value = DEFAULT_DETAIL_TYPE[type];
-          applyDetailType(detailRow);
-          detailTbody.appendChild(detailRow);
-      }
+  // 빈 상세 행 1줄 만들기 (패턴 키로 패턴 행과 연결)
+  function createDetailRow(patternRow) {
+      const detailRow = detailRowTemplate.content.firstElementChild.cloneNode(true);
+      detailRow.dataset.patternKey = patternRow.dataset.patternKey;
+      setDetailType(detailRow, DEFAULT_DETAIL_TYPE[patternRow.dataset.type]); // 상세타입은 패턴타입으로 고정
+      detailTbody.appendChild(detailRow);
   }
 
-  // 상세타입에 맞는 입력칸만 활성화 (이미지: 파일, 텍스트: 텍스트, 동영상: 동영상 url)
-  function applyDetailType(detailRow) {
-      const detailType = detailRow.querySelector('.detail-type').value;
+  // 상세 추가 버튼: 지금 선택한 패턴에만 상세 행 1줄 추가
+  document.getElementById('addPatternDetailBtn').addEventListener('click', () => {
+      const selectedRow = document.querySelector('.pattern-row.selected');
+      if (!selectedRow) {
+          alert('상세를 추가할 패턴을 먼저 선택해주세요.');
+          return;
+      }
+      createDetailRow(selectedRow);
+  });
+
+  // 상세 삭제 버튼: 지금 선택한 패턴의 상세 중 체크한 행만 화면에서 제거
+  document.getElementById('deletePatternDetailBtn').addEventListener('click', () => {
+      const selectedRow = document.querySelector('.pattern-row.selected');
+      if (!selectedRow) {
+          alert('상세를 삭제할 패턴을 먼저 선택해주세요.');
+          return;
+      }
+
+      // 다른 패턴의 숨겨진 상세 행은 체크되어 있어도 제외
+      const checkedRows = [...getDetailRows(selectedRow.dataset.patternKey)]
+          .filter(row => row.querySelector('.pattern-detail-check').checked);
+
+      if (checkedRows.length === 0) {
+          alert('삭제할 상세를 선택해주세요.');
+          return;
+      }
+
+      if (!confirm('선택한 상세 ' + checkedRows.length + '개를 삭제하시겠습니까?')) {
+          return;
+      }
+
+      checkedRows.forEach(row => {
+          // db에 있는 기존 상세를 삭제할 경우 id 저장
+          if (row.dataset.detailId) {
+              deletedDetailIds.push(Number(row.dataset.detailId));
+          }
+          row.remove();
+      });
+
+      // 상세를 모두 지웠으면 빈 상세 행 1줄 남기기 (패턴 처음 선택했을 때와 같은 상태)
+      if (getDetailRows(selectedRow.dataset.patternKey).length === 0) {
+          createDetailRow(selectedRow);
+      }
+  });
+
+  // 상세 행에 상세타입 표시
+  // 상세타입에 맞는 입력칸만 활성화하고 보이기 (이미지: 파일, 텍스트: 텍스트, 동영상: 동영상 url)
+  function setDetailType(detailRow, detailType) {
+      const typeCell = detailRow.querySelector('.detail-type');
+      typeCell.dataset.type = detailType;
+      typeCell.textContent = DETAIL_TYPE_LABEL[detailType];
+
       detailRow.querySelector('.detail-image').disabled = detailType !== 'img';
       detailRow.querySelector('.detail-desc').disabled = detailType !== 'text';
       detailRow.querySelector('.detail-movie').disabled = detailType !== 'movie';
+
+      // 패턴상세내용 칸에서 이미지/텍스트/동영상 중 상세타입에 맞는 입력 하나만 보이기
+      detailRow.querySelector('.detail-image-field').style.display = detailType === 'img' ? '' : 'none';
+      detailRow.querySelector('.detail-desc').style.display = detailType === 'text' ? '' : 'none';
+      detailRow.querySelector('.detail-movie-field').style.display = detailType === 'movie' ? '' : 'none';
   }
 
-  // 상세타입 변경 시 입력칸 활성화 다시 적용
-  detailTbody.addEventListener('change', event => {
-      if (event.target.classList.contains('detail-type')) {
-          applyDetailType(event.target.closest('.pattern-detail-row'));
+  // 동영상 미리보기 화면
+  function renderMoviePreview(detailRow) {
+      const preview = detailRow.querySelector('.detail-movie-preview');
+      preview.innerHTML = detailRow.querySelector('.detail-movie').value.trim();
+  }
+
+  // 동영상 입력칸에 입력하면 미리보기 갱신
+  detailTbody.addEventListener('input', event => {
+      if (event.target.classList.contains('detail-movie')) {
+          renderMoviePreview(event.target.closest('.pattern-detail-row'));
       }
+  });
+
+  // 저장된 동영상 상세는 처음부터 미리보기 표시
+  detailTbody.querySelectorAll('.pattern-detail-row').forEach(renderMoviePreview);
+
+  // 서버에서 그린 저장된 상세 행도 저장된 상세타입으로 표시, 입력칸 활성화
+  detailTbody.querySelectorAll('.pattern-detail-row')
+      .forEach(row => setDetailType(row, row.querySelector('.detail-type').dataset.type));
+
+  // 상세 행 1줄의 값 읽기
+  function getDetailData(detailRow) {
+      return {
+          type: detailRow.querySelector('.detail-type').dataset.type,
+          image: detailRow.querySelector('.detail-image').files[0] || null,
+          description: detailRow.querySelector('.detail-desc').value || null,
+          movie: detailRow.querySelector('.detail-movie').value || null,
+          visible: detailRow.querySelector('.detail-visible').checked
+      };
+  }
+
+  // 아무것도 입력하지 않은 상세행인지
+  function isEmptyDetail(detail) {
+      return !detail.image && !detail.description && !detail.movie;
+  }
+
+  // 저장된 상세 행의 처음 값 저장
+  detailTbody.querySelectorAll('.pattern-detail-row').forEach(row => {
+      row.dataset.original = JSON.stringify(getDetailData(row));
   });
 
   // 선택한 패턴의 상세 행만 보여주기 (처음 선택한 패턴이면 상세 행 생성)
@@ -293,7 +403,7 @@
 
       const patternKey = patternRow.dataset.patternKey;
       if (getDetailRows(patternKey).length === 0) {
-          createDetailRows(patternRow);
+          createDetailRow(patternRow); // 상세가 없으면 빈 상세 행 1줄로 시작
       }
 
       detailTbody.querySelectorAll('.pattern-detail-row').forEach(row => {
@@ -311,6 +421,7 @@
 
   // 저장 버튼
   // 새로 추가한 패턴은 등록, 전시여부를 바꾼 기존 패턴은 수정
+  // 새 상세는 등록, 값이 바뀐 상세는 수정, 삭제했을 경우 삭제
   document.getElementById('savePatternBtn').addEventListener('click', async () => {
       const rows = [...document.querySelectorAll('.pattern-row')];
       const getVisible = row => row.querySelector('td:last-child input').checked;
@@ -321,7 +432,10 @@
           .map(row => ({
               type: row.dataset.type,
               sortOrder: Number(row.dataset.sortOrder),
-              visible: getVisible(row)
+              visible: getVisible(row),
+              details: [...getDetailRows(row.dataset.patternKey)]
+              .map(getDetailData)
+              .filter(detail => !isEmptyDetail(detail))
           }));
 
       // 기존 행 중 전시여부 체크가 처음 값(data-visible)과 달라진 행 -> 수정
@@ -332,20 +446,62 @@
               visible: getVisible(row)
           }));
 
-      if (created.length === 0 && updated.length === 0 && deletedPatternIds.length === 0) {
+      // 기존 패턴의 상세 행만 (새 패턴의 상세는 위 created의 details로 보냄)
+      const existingPatternKeys = rows
+          .filter(row => row.dataset.patternId)
+          .map(row => row.dataset.patternKey);
+      const existingDetailRows = [...detailTbody.querySelectorAll('.pattern-detail-row')]
+          .filter(row => existingPatternKeys.includes(row.dataset.patternKey));
+
+      // data-detail-id가 없는 상세 = 기존 패턴에 새로 추가한 상세 -> 등록
+      const createdDetails = existingDetailRows
+          .filter(row => !row.dataset.detailId)
+          .map(row => ({ patternInfoId: Number(row.dataset.patternKey), ...getDetailData(row) }))
+          .filter(detail => !isEmptyDetail(detail));
+
+      // data-detail-id가 있고 처음 값과 달라진 상세 -> 수정
+      const updatedDetails = existingDetailRows
+          .filter(row => row.dataset.detailId && JSON.stringify(getDetailData(row)) !== row.dataset.original)
+          .map(row => ({ id: Number(row.dataset.detailId), ...getDetailData(row) }));
+
+      const hasCreatedDetail = created.some(pattern => pattern.details.length > 0);
+      if (created.length === 0 && updated.length === 0 && deletedPatternIds.length === 0
+          && createdDetails.length === 0 && updatedDetails.length === 0 && deletedDetailIds.length === 0
+          && !hasCreatedDetail) {
           alert('저장할 변경사항이 없습니다.');
           return;
       }
 
-      // 서버로 보낼 데이터 (SavePatternInfoRequest)
-      const response = await fetch('/api/admin/pattern?groupId=' + GROUP_ID, {
+      // 서버로 보낼 데이터 (SavePatternRequest)
+      // 이미지 파일을 같이 보내야 해서 JSON 대신 FormData(multipart)로 전송
+      // 키 이름을 "created[0].type" 처럼 DTO 필드 경로와 맞추면 @ModelAttribute가 바인딩해줌
+      const formData = new FormData();
+
+      // 객체의 값이 있는 필드만 "prefix.필드명" 키로 추가 (File도 그대로 추가됨)
+      const appendObject = (prefix, obj) => {
+          Object.entries(obj).forEach(([key, value]) => {
+              if (value !== null && value !== undefined) {
+                  formData.append(prefix + '.' + key, value);
+              }
+          });
+      };
+
+      // 새 패턴 + 새 패턴의 상세
+      created.forEach((pattern, i) => {
+          const { details, ...patternData } = pattern; // details는 따로 펼쳐서 추가
+          appendObject(`created[${i}]`, patternData);
+          details.forEach((detail, j) => appendObject(`created[${i}].details[${j}]`, detail));
+      });
+
+      updated.forEach((pattern, i) => appendObject(`updated[${i}]`, pattern));
+      createdDetails.forEach((detail, i) => appendObject(`createdDetails[${i}]`, detail));
+      updatedDetails.forEach((detail, i) => appendObject(`updatedDetails[${i}]`, detail));
+      deletedPatternIds.forEach((id, i) => formData.append(`deletedIds[${i}]`, id));
+      deletedDetailIds.forEach((id, i) => formData.append(`deletedDetailIds[${i}]`, id));
+
+      const response = await fetch('/api/admin/group/' + GROUP_ID + '/patterns', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-                    created,
-                    updated,
-                    deletedIds: deletedPatternIds
-                    })
+          body: formData // Content-Type 헤더는 쓰지 않기 (브라우저가 multipart boundary를 붙여줌)
       });
 
       if (!response.ok) {
@@ -360,4 +516,5 @@
 </script>
 
 </body>
+
 </html>

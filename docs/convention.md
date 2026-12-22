@@ -46,9 +46,10 @@
 
 ## DB 변경
 
-- 이미 올라간 `db/ddl/` 파일은 수정하지 않습니다.
-- 변경 사항은 다음 번호로 새 파일을 추가합니다. 예: `V002__alter_productinfo_add_stock.sql`
-- PR에 실행해야 할 SQL 파일을 적어서 상대방도 DB를 맞출 수 있게 합니다.
+- 테이블은 Flyway로 관리합니다. SQL 파일은 `src/main/resources/db/migration/` 에 두고, 앱 실행 시 아직 적용되지 않은 파일이 자동 실행됩니다.
+- 이미 올라간 `db/migration/` 파일은 수정하지 않습니다. (수정하면 체크섬이 달라져 앱이 실행되지 않습니다.)
+- 변경 사항은 다음 번호로 새 파일을 추가합니다. 예: `V003__alter_productinfo_add_stock.sql`
+- SQL을 직접 실행할 필요는 없습니다. PR에는 어떤 DB 변경인지만 적습니다.
 
 ## 코드
 
