@@ -11,13 +11,13 @@ import lombok.Setter;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * 상단 패턴 저장 요청
+ * 관리자 상단 패턴 저장 요청
  * <p>
  * 화면에서 추가한 패턴(created)과 전시여부를 바꾼 기존 패턴(updated)을 한 번에 받음
  */
 @Getter
 @Setter
-public class SavePatternRequest {
+public class AdminPatternSaveDto {
 
   @Valid
   private List<Create> created = new ArrayList<>(); // 생성 목록

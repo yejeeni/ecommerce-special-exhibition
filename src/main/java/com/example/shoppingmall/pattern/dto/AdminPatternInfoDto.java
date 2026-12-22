@@ -5,10 +5,11 @@ import com.example.shoppingmall.pattern.entity.ProductPatternInfo;
 import lombok.Getter;
 
 /**
- * 상단 패턴 목록 화면 출력용 DTO
+ * 관리자 상단 패턴 목록 화면 출력용 DTO
  */
 @Getter
-public class PatternInfoDto {
+public class AdminPatternInfoDto {
+
   private Long id;
   private String groupName;
   private String type;
@@ -18,9 +19,10 @@ public class PatternInfoDto {
 
   /**
    * PatternInfoDTO 생성자
+   *
    * @param patternInfo 엔티티
    */
-  public PatternInfoDto(ProductPatternInfo patternInfo) {
+  public AdminPatternInfoDto(ProductPatternInfo patternInfo) {
     this.id = patternInfo.getId();
     this.groupName = patternInfo.getProductGroupInfo().getName();
     this.type = patternInfo.getType();

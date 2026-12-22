@@ -1,6 +1,6 @@
 package com.example.shoppingmall.pattern.controller;
 
-import com.example.shoppingmall.pattern.dto.SavePatternRequest;
+import com.example.shoppingmall.pattern.dto.AdminPatternSaveDto;
 import com.example.shoppingmall.pattern.service.AdminPatternService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +24,7 @@ public class AdminPatternApiController {
    * 기획전 상단 패턴 저장 (추가한 패턴 등록, 전시여부 수정, 삭제한 패턴 삭제)
    */
   @PostMapping("/{groupId}/patterns")
-  public void savePatterns(@PathVariable Long groupId, @ModelAttribute @Valid SavePatternRequest request) {
+  public void savePatterns(@PathVariable Long groupId, @ModelAttribute @Valid AdminPatternSaveDto request) {
     adminPatternService.savePatterns(groupId, request);
   }
 }

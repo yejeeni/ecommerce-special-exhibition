@@ -9,7 +9,7 @@ import com.example.shoppingmall.global.exception.BusinessException;
 import com.example.shoppingmall.global.exception.ErrorCode;
 import com.example.shoppingmall.group.entity.ProductGroupInfo;
 import com.example.shoppingmall.group.repository.ProductGroupInfoRepository;
-import com.example.shoppingmall.pattern.dto.SavePatternRequest;
+import com.example.shoppingmall.pattern.dto.AdminPatternSaveDto;
 import com.example.shoppingmall.pattern.entity.ProductPatternDetail;
 import com.example.shoppingmall.pattern.entity.ProductPatternInfo;
 import com.example.shoppingmall.pattern.repository.ProductPatternDetailRepository;
@@ -61,7 +61,7 @@ class AdminPatternServiceTest {
     //Given
     ProductGroupInfo group = createGroup();
 
-    SavePatternRequest request = new SavePatternRequest();
+    AdminPatternSaveDto request = new AdminPatternSaveDto();
     request.getCreated().add(patternCreate("img1", 1, false)); // 상세 없이 등록하므로 미전시 (전시 패턴은 상세 개수 검사 대상)
 
     //When
@@ -81,11 +81,11 @@ class AdminPatternServiceTest {
     //Given
     ProductGroupInfo group = createGroup();
 
-    SavePatternRequest.Create create = patternCreate("img1", 1, true);
+    AdminPatternSaveDto.Create create = patternCreate("img1", 1, true);
     create.getDetails().add(detailCreate(null, "img", imageFile("a.jpg"), null, null));
     create.getDetails().add(detailCreate(null, "img", imageFile("b.jpg"), null, null));
 
-    SavePatternRequest request = new SavePatternRequest();
+    AdminPatternSaveDto request = new AdminPatternSaveDto();
     request.getCreated().add(create);
 
     //When
@@ -104,11 +104,11 @@ class AdminPatternServiceTest {
     ProductGroupInfo group = createGroup();
     ProductPatternInfo pattern = createPattern(group, "text", 1);
 
-    SavePatternRequest.Update update = new SavePatternRequest.Update();
+    AdminPatternSaveDto.Update update = new AdminPatternSaveDto.Update();
     update.setId(pattern.getId());
     update.setVisible(false);
 
-    SavePatternRequest request = new SavePatternRequest();
+    AdminPatternSaveDto request = new AdminPatternSaveDto();
     request.getUpdated().add(update);
 
     //When
@@ -126,7 +126,7 @@ class AdminPatternServiceTest {
     ProductGroupInfo group = createGroup();
     ProductPatternInfo pattern = createPattern(group, "text", 1);
 
-    SavePatternRequest request = new SavePatternRequest();
+    AdminPatternSaveDto request = new AdminPatternSaveDto();
     request.getCreatedDetails().add(detailCreate(pattern.getId(), "text", null, "설명", null));
 
     //When
@@ -147,13 +147,13 @@ class AdminPatternServiceTest {
     ProductPatternInfo pattern = createPattern(group, "img1", 1, false); // 상세 수정만 확인하므로 개수 검사 안 받는 미전시 패턴
     ProductPatternDetail detail = createDetail(pattern, "img", "old.jpg");
 
-    SavePatternRequest.DetailUpdate detailUpdate = new SavePatternRequest.DetailUpdate();
+    AdminPatternSaveDto.DetailUpdate detailUpdate = new AdminPatternSaveDto.DetailUpdate();
     detailUpdate.setId(detail.getId());
     detailUpdate.setType("text");
     detailUpdate.setDescription("새 설명");
     detailUpdate.setVisible(false);
 
-    SavePatternRequest request = new SavePatternRequest();
+    AdminPatternSaveDto request = new AdminPatternSaveDto();
     request.getUpdatedDetails().add(detailUpdate);
 
     //When
@@ -176,7 +176,7 @@ class AdminPatternServiceTest {
     ProductPatternDetail detail1 = createDetail(pattern, "img", "a.jpg");
     ProductPatternDetail detail2 = createDetail(pattern, "img", "b.jpg");
 
-    SavePatternRequest request = new SavePatternRequest();
+    AdminPatternSaveDto request = new AdminPatternSaveDto();
     request.getDeletedDetailIds().add(detail1.getId());
 
     //When
@@ -197,7 +197,7 @@ class AdminPatternServiceTest {
     createDetail(pattern, "img", "a.jpg");
     createDetail(pattern, "img", "b.jpg");
 
-    SavePatternRequest request = new SavePatternRequest();
+    AdminPatternSaveDto request = new AdminPatternSaveDto();
     request.getDeletedIds().add(pattern.getId());
 
     //When
@@ -217,7 +217,7 @@ class AdminPatternServiceTest {
     ProductPatternDetail detail1 = createDetail(pattern, "img", "a.jpg");
     createDetail(pattern, "img", "b.jpg");
 
-    SavePatternRequest request = new SavePatternRequest();
+    AdminPatternSaveDto request = new AdminPatternSaveDto();
     request.getDeletedDetailIds().add(detail1.getId()); // 상세 하나를 지운 뒤
     request.getDeletedIds().add(pattern.getId()); // 그 패턴까지 지운 경우
 
@@ -233,7 +233,7 @@ class AdminPatternServiceTest {
   @Test
   public void 없는_기획전_예외() throws Exception {
     //Given
-    SavePatternRequest request = new SavePatternRequest();
+    AdminPatternSaveDto request = new AdminPatternSaveDto();
 
     //When
     BusinessException e = assertThrows(BusinessException.class, () -> adminPatternService.savePatterns(-1L, request));
@@ -247,7 +247,7 @@ class AdminPatternServiceTest {
     //Given
     ProductGroupInfo group = createGroup();
 
-    SavePatternRequest request = new SavePatternRequest();
+    AdminPatternSaveDto request = new AdminPatternSaveDto();
     request.getCreatedDetails().add(detailCreate(-1L, "text", null, "설명", null));
 
     //When
@@ -262,12 +262,12 @@ class AdminPatternServiceTest {
     //Given
     ProductGroupInfo group = createGroup();
 
-    SavePatternRequest.DetailUpdate detailUpdate = new SavePatternRequest.DetailUpdate();
+    AdminPatternSaveDto.DetailUpdate detailUpdate = new AdminPatternSaveDto.DetailUpdate();
     detailUpdate.setId(-1L);
     detailUpdate.setType("text");
     detailUpdate.setVisible(true);
 
-    SavePatternRequest request = new SavePatternRequest();
+    AdminPatternSaveDto request = new AdminPatternSaveDto();
     request.getUpdatedDetails().add(detailUpdate);
 
     //When
@@ -308,17 +308,17 @@ class AdminPatternServiceTest {
     return productPatternDetailRepository.save(detail);
   }
 
-  private SavePatternRequest.Create patternCreate(String type, int sortOrder, boolean visible) {
-    SavePatternRequest.Create create = new SavePatternRequest.Create();
+  private AdminPatternSaveDto.Create patternCreate(String type, int sortOrder, boolean visible) {
+    AdminPatternSaveDto.Create create = new AdminPatternSaveDto.Create();
     create.setType(type);
     create.setSortOrder(sortOrder);
     create.setVisible(visible);
     return create;
   }
 
-  private SavePatternRequest.DetailCreate detailCreate(Long patternInfoId, String type, MultipartFile image, String description,
+  private AdminPatternSaveDto.DetailCreate detailCreate(Long patternInfoId, String type, MultipartFile image, String description,
       String movie) {
-    SavePatternRequest.DetailCreate detailCreate = new SavePatternRequest.DetailCreate();
+    AdminPatternSaveDto.DetailCreate detailCreate = new AdminPatternSaveDto.DetailCreate();
     detailCreate.setPatternInfoId(patternInfoId);
     detailCreate.setType(type);
     detailCreate.setImage(image);
