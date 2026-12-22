@@ -6,21 +6,24 @@ import com.example.shoppingmall.pattern.dto.PatternDetailDto;
 import com.example.shoppingmall.pattern.dto.PatternInfoDto;
 import com.example.shoppingmall.pattern.dto.PatternInfoForm;
 import com.example.shoppingmall.pattern.entity.PatternType;
-import com.example.shoppingmall.pattern.service.PatternService;
+import com.example.shoppingmall.pattern.service.AdminPatternService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
+/**
+ * 관리자 기획전 패턴 컨트롤러
+ */
 @Controller
 @RequiredArgsConstructor
-@RequestMapping("/admin/pattern")
+@RequestMapping("/admin/group")
 public class AdminPatternController {
 
-  private final PatternService patternService;
+  private final AdminPatternService adminPatternService;
   private final AdminGroupService adminGroupService;
 
   /**
@@ -29,20 +32,20 @@ public class AdminPatternController {
    * @param model
    * @return
    */
-  @GetMapping("/form")
-  public String patternForm(@RequestParam Long groupId, Model model) {
+  @GetMapping("/{groupId}/patterns/edit")
+  public String patternForm(@PathVariable Long groupId, Model model) {
     ProductGroupInfoDto group = adminGroupService.selectGroup(groupId);
     model.addAttribute("group", group);
 
     // 상단 패턴 목록
-    List<PatternInfoDto> patternInfos = patternService.findPatternInfos(groupId);
+    List<PatternInfoDto> patternInfos = adminPatternService.findPatternInfos(groupId);
     model.addAttribute("patternInfos", patternInfos);
 
     // 패턴 타입 select 옵션
     model.addAttribute("patternTypes", PatternType.values());
 
     // 패턴 상세 목록
-    List<PatternDetailDto> patternDetails = patternService.findPatternDetails(groupId);
+    List<PatternDetailDto> patternDetails = adminPatternService.findPatternDetails(groupId);
     model.addAttribute("patternDetails", patternDetails);
 
     // 폼 초기화

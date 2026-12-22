@@ -20,12 +20,12 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * 상단 상품 패턴 관련 서비스
+ * 관리자 기획전 상단 상품 패턴 서비스
  */
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
-public class PatternService {
+public class AdminPatternService {
 
 
   private final ProductGroupInfoRepository productGroupInfoRepository;

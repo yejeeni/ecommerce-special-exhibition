@@ -32,7 +32,7 @@ import org.springframework.web.multipart.MultipartFile;
  */
 @SpringBootTest
 @Transactional
-class PatternServiceTest {
+class AdminPatternServiceTest {
 
   @TempDir
   static Path uploadDir; // 테스트용 임시 업로드 폴더
@@ -46,7 +46,7 @@ class PatternServiceTest {
   }
 
   @Autowired
-  PatternService patternService;
+  AdminPatternService adminPatternService;
   @Autowired
   ProductGroupInfoRepository productGroupInfoRepository;
   @Autowired
@@ -65,7 +65,7 @@ class PatternServiceTest {
     request.getCreated().add(patternCreate("img1", 1, false)); // 상세 없이 등록하므로 미전시 (전시 패턴은 상세 개수 검사 대상)
 
     //When
-    patternService.savePatterns(group.getId(), request);
+    adminPatternService.savePatterns(group.getId(), request);
     flushAndClear();
 
     //Then
@@ -89,7 +89,7 @@ class PatternServiceTest {
     request.getCreated().add(create);
 
     //When
-    patternService.savePatterns(group.getId(), request);
+    adminPatternService.savePatterns(group.getId(), request);
     flushAndClear();
 
     //Then
@@ -112,7 +112,7 @@ class PatternServiceTest {
     request.getUpdated().add(update);
 
     //When
-    patternService.savePatterns(group.getId(), request);
+    adminPatternService.savePatterns(group.getId(), request);
     flushAndClear();
 
     //Then
@@ -130,7 +130,7 @@ class PatternServiceTest {
     request.getCreatedDetails().add(detailCreate(pattern.getId(), "text", null, "설명", null));
 
     //When
-    patternService.savePatterns(group.getId(), request);
+    adminPatternService.savePatterns(group.getId(), request);
     flushAndClear();
 
     //Then
@@ -157,7 +157,7 @@ class PatternServiceTest {
     request.getUpdatedDetails().add(detailUpdate);
 
     //When
-    patternService.savePatterns(group.getId(), request);
+    adminPatternService.savePatterns(group.getId(), request);
     flushAndClear();
 
     //Then
@@ -180,7 +180,7 @@ class PatternServiceTest {
     request.getDeletedDetailIds().add(detail1.getId());
 
     //When
-    patternService.savePatterns(group.getId(), request);
+    adminPatternService.savePatterns(group.getId(), request);
     flushAndClear();
 
     //Then
@@ -201,7 +201,7 @@ class PatternServiceTest {
     request.getDeletedIds().add(pattern.getId());
 
     //When
-    patternService.savePatterns(group.getId(), request);
+    adminPatternService.savePatterns(group.getId(), request);
     flushAndClear(); // 상세를 먼저 지우지 않으면 여기서 FK 에러
 
     //Then
@@ -222,7 +222,7 @@ class PatternServiceTest {
     request.getDeletedIds().add(pattern.getId()); // 그 패턴까지 지운 경우
 
     //When
-    patternService.savePatterns(group.getId(), request);
+    adminPatternService.savePatterns(group.getId(), request);
     flushAndClear();
 
     //Then
@@ -236,7 +236,7 @@ class PatternServiceTest {
     SavePatternRequest request = new SavePatternRequest();
 
     //When
-    BusinessException e = assertThrows(BusinessException.class, () -> patternService.savePatterns(-1L, request));
+    BusinessException e = assertThrows(BusinessException.class, () -> adminPatternService.savePatterns(-1L, request));
 
     //Then
     assertEquals(ErrorCode.GROUP_NOT_FOUND, e.getErrorCode());
@@ -251,7 +251,7 @@ class PatternServiceTest {
     request.getCreatedDetails().add(detailCreate(-1L, "text", null, "설명", null));
 
     //When
-    BusinessException e = assertThrows(BusinessException.class, () -> patternService.savePatterns(group.getId(), request));
+    BusinessException e = assertThrows(BusinessException.class, () -> adminPatternService.savePatterns(group.getId(), request));
 
     //Then
     assertEquals(ErrorCode.PATTERN_NOT_FOUND, e.getErrorCode());
@@ -271,7 +271,7 @@ class PatternServiceTest {
     request.getUpdatedDetails().add(detailUpdate);
 
     //When
-    BusinessException e = assertThrows(BusinessException.class, () -> patternService.savePatterns(group.getId(), request));
+    BusinessException e = assertThrows(BusinessException.class, () -> adminPatternService.savePatterns(group.getId(), request));
 
     //Then
     assertEquals(ErrorCode.PATTERN_DETAIL_NOT_FOUND, e.getErrorCode());
