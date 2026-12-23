@@ -31,6 +31,21 @@
                 <td>기획전이미지</td>
                 <td>
                     <input id="image" name="image" type="file" accept="image/*" />
+                    <div th:if="${dto} != null">
+                        <p>현재 이미지</p>
+                        <img id="currImage"
+                             th:if="${!#strings.isEmpty(dto.image)}"
+                             th:src="@{'/'+${dto.image}}"
+                             alt="현재 기획전 이미지"
+                             style="width:120px; height:120px; object-fit:cover;">
+                        <span th:if="${#strings.isEmpty(dto.image)}">없음</span>
+                    </div>
+                    <div id="newImageWrap" style="display:none;">
+                        <p>선택된 이미지</p>
+                        <img id="newImagePreview" alt="선택된 이미지 미리보기"
+                             style="width:120px; height:120px; object-fit:cover;">
+                    </div>
+
                 </td>
             </tr>
             <tr>
@@ -92,6 +107,10 @@
     const endDateInput      = document.getElementById("endDate");
     const discountRateInput = document.getElementById("discountRate");
     const visibleInput      = document.getElementById("visible");
+
+    const newImageWrap = document.getElementById("newImageWrap");
+    const newImagePreview = document.getElementById("newImagePreview");
+    let previewUrl = null;
 
     populateOptions(brandInput, BRANDS);
     populateOptions(themeInput, THEMES);
@@ -157,6 +176,24 @@
         });
     }
 
+    imageInput.addEventListener("change", () => {
+        const file = imageInput.files && imageInput.files[0];
+
+        if (previewUrl) {                 // 이전 미리보기 URL 해제
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+        }
+
+        if (!file || !file.type.startsWith("image/")) {
+            newImageWrap.style.display = "none";
+            newImagePreview.removeAttribute("src");
+            return;
+        }
+
+        previewUrl = URL.createObjectURL(file);
+        newImagePreview.src = previewUrl;
+        newImageWrap.style.display = "block";
+    });
 
     document.getElementById("saveBtn").addEventListener('click', async () => {
         // 현재 값을 객체에 담기
