@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${group.name}">기획전 상세</title>
+</head>
+<body>
+    <main id="group-detail">
+        <div id="group">
+        </div>
+
+        <div id="group-pattern">
+            <th:block th:replace="~{user/pattern/detail :: patterns}"></th:block>
+        </div>
+
+        <div id="group-products"> <!-- 이 래퍼는 유지, 안쪽만 교체 -->
+            <th:block th:replace="~{user/product/detail :: products}"></th:block>
+        </div>
+    </main>
+</body>
+<script th:inline="javascript">
+    const GROUP = /*[[${group}]]*/ null;
+    const PATTERNS = /*[[${patterns}]]*/ null;
+    const PRODUCTS = /*[[${products}]]*/ null;
+
+    console.log(GROUP);
+    console.log(PATTERNS);
+    console.log(PRODUCTS);
+</script>
+</html>
