@@ -4,10 +4,10 @@ import com.example.shoppingmall.pattern.entity.ProductPatternDetail;
 import lombok.Getter;
 
 /**
- * 패턴 상세 화면 출력용 DTO
+ * 관리자 패턴 상세 화면 출력용 DTO
  */
 @Getter
-public class PatternDetailDto {
+public class AdminPatternDetailDto {
 
   private Long id;
   private Long patternInfoId;
@@ -18,7 +18,7 @@ public class PatternDetailDto {
   private Boolean visible;
 
 
-  public PatternDetailDto(ProductPatternDetail detail) {
+  public AdminPatternDetailDto(ProductPatternDetail detail) {
     this.id = detail.getId();
     this.patternInfoId = detail.getProductPatternInfo().getId();
     this.type = detail.getType();

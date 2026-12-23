@@ -472,7 +472,7 @@
           return;
       }
 
-      // 서버로 보낼 데이터 (SavePatternRequest)
+      // 서버로 보낼 데이터 (AdminPatternSaveDto)
       // 이미지 파일을 같이 보내야 해서 JSON 대신 FormData(multipart)로 전송
       // 키 이름을 "created[0].type" 처럼 DTO 필드 경로와 맞추면 @ModelAttribute가 바인딩해줌
       const formData = new FormData();
