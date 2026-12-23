@@ -7,12 +7,14 @@ import com.example.shoppingmall.pattern.dto.AdminPatternInfoDto;
 import com.example.shoppingmall.pattern.entity.PatternType;
 import com.example.shoppingmall.pattern.service.AdminPatternService;
 import java.util.List;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * 관리자 기획전 패턴 컨트롤러
@@ -32,7 +34,8 @@ public class AdminPatternController {
    * @return
    */
   @GetMapping("/{groupId}/patterns/edit")
-  public String patternForm(@PathVariable Long groupId, Model model) {
+  public String patternForm(@PathVariable Long groupId, Model model
+                            , @RequestParam(required = false) Boolean isCreateMode) {
     AdminProductGroupInfoDto group = adminGroupService.selectGroup(groupId);
     model.addAttribute("group", group);
 
