@@ -31,7 +31,9 @@ class GroupServiceTest {
   EntityManager em;
 
   // 기준일 (오늘이라고 가정)
-  private static final LocalDate TODAY = LocalDate.of(2026, 12, 22);
+  private static final LocalDate TODAY = LocalDate.now();
+  // 기존 DB 데이터와 섞이지 않게 테스트에서만 쓰는 브랜드
+  private static final String TEST_BRAND = "테스트전용브랜드";
 
   @Test
   public void 전시중이고_기간안인_기획전만_조회() throws Exception {
@@ -43,7 +45,7 @@ class GroupServiceTest {
     flushAndClear();
 
     //When
-    List<GroupListDto> result = groupService.findGroups();
+    List<GroupListDto> result = groupService.findGroups(1, TEST_BRAND, null).getContent();
 
     //Then
     List<Long> resultIds = createdIds(result, inPeriod, future, past, hidden);
@@ -58,7 +60,7 @@ class GroupServiceTest {
     flushAndClear();
 
     //When
-    List<GroupListDto> result = groupService.findGroups();
+    List<GroupListDto> result = groupService.findGroups(1, TEST_BRAND, null).getContent();
 
     //Then
     List<Long> resultIds = createdIds(result, startToday, endToday);
@@ -73,7 +75,7 @@ class GroupServiceTest {
     flushAndClear();
 
     //When
-    List<GroupListDto> result = groupService.findGroups();
+    List<GroupListDto> result = groupService.findGroups(1, TEST_BRAND, null).getContent();
 
     //Then
     List<Long> resultIds = createdIds(result, older, newer);
@@ -87,7 +89,7 @@ class GroupServiceTest {
     flushAndClear();
 
     //When
-    List<GroupListDto> result = groupService.findGroups();
+    List<GroupListDto> result = groupService.findGroups(1, TEST_BRAND, null).getContent();
 
     //Then
     GroupListDto dto = result.stream()
@@ -101,6 +103,7 @@ class GroupServiceTest {
 
   private ProductGroupInfo createGroup(String name, LocalDate startDate, LocalDate endDate, boolean visible) {
     ProductGroupInfo group = ProductGroupInfo.builder()
+        .brand(TEST_BRAND)
         .name(name)
         .startDate(startDate)
         .endDate(endDate)
