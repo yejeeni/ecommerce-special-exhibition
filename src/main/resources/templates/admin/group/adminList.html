@@ -127,7 +127,7 @@
                         <button type="button" class="groupModifyBtn"
                             th:onclick="|location.href='@{/admin/group/form(id=${group.id})}'|">기획전 수정</button>
                         <button type="button" class="patternModifyBtn"
-                            th:onclick="|location.href='@{/admin/pattern/form(groupId=${group.id})}'|">패턴 수정</button>
+                            th:onclick="|location.href='@{/admin/group/{groupId}/patterns/edit(groupId=${group.id})}'|">패턴 수정</button>
                         <button type="button" class="productModifyBtn"
                             th:onclick="|location.href='@{/admin/group/productForm(groupId=${group.id})}'|">상품 수정</button>
                     </div>

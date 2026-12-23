@@ -511,7 +511,15 @@
       }
 
       alert('저장되었습니다.');
-      location.reload(); // DB 기준 목록 다시 불러오기
+      //location.reload(); // DB 기준 목록 다시 불러오기
+
+
+    const isCreateMode = new URLSearchParams(window.location.search).get("isCreateMode") === "true";
+    if (isCreateMode) {
+      location.href = "/admin/group/productForm?groupId=" + GROUP_ID;
+    } else {
+      location.href = "/admin/group/list?page=1&pageSize=10";
+    }
   });
 </script>
 
