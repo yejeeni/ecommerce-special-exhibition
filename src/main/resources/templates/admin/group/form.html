@@ -299,7 +299,7 @@
             const data = await res.json();
             alert("저장되었습니다.");
             if(isCreateMode) {
-                location.href="/admin/pattern/form?groupId=" + data.data; // 신규 생성이면 패턴 등록으로 이동
+                location.href="/admin/group/" + data.data + "/patterns/edit?isCreateMode=true"; // 신규 생성이면 패턴 등록으로 이동
             }
             else {
                 location.href="/admin/group/list?page=1&pageSize=10"; // 수정이면 list로 이동
